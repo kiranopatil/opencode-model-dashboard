@@ -36,6 +36,14 @@ That calls `opencode api get /api/model`, saves the raw response to
 `dashboard.html` still works standalone via `file://` (with cached data and no
 live polling).
 
+## Screenshots
+
+Live dashboard captures (desktop and narrow/mobile viewport):
+
+![Dashboard desktop](docs/dashboard-desktop.png)
+
+![Dashboard mobile](docs/dashboard-mobile.png)
+
 ## GitHub authentication (device code)
 
 Recommended instead of pasting a PAT into chat: install the `gh` CLI locally and
