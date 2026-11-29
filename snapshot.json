@@ -1,0 +1,485 @@
+{
+  "generated": "2026-11-29T13:03:54+00:00",
+  "version": "opencode v2.4.2",
+  "directory": "/home/admin",
+  "models": [
+    {
+      "id": "opencode/beam-free",
+      "provider": "opencode",
+      "name": "Beam Free",
+      "context": 1048576,
+      "output": 131072,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1791158400000
+    },
+    {
+      "id": "opencode/hy4-flash-free",
+      "provider": "opencode",
+      "name": "Hy4 flash Free",
+      "context": 1048576,
+      "output": 65536,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text",
+        "image"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "none",
+        "high"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1794787200000
+    },
+    {
+      "id": "opencode/nemotron-3.5-super-vl-free",
+      "provider": "opencode",
+      "name": "Nemotron 3.5 Super VL Free",
+      "context": 1048576,
+      "output": 131072,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text",
+        "image"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1792022400000
+    },
+    {
+      "id": "opencode/seaglass-alpha-free",
+      "provider": "opencode",
+      "name": "Seaglass Alpha Free",
+      "context": 1048576,
+      "output": 131072,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1795651200000
+    },
+    {
+      "id": "opencode/tidepool-alpha-free",
+      "provider": "opencode",
+      "name": "Tidepool Alpha Free",
+      "context": 1048576,
+      "output": 131072,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1794960000000
+    },
+    {
+      "id": "opencode/flint-40b-free",
+      "provider": "opencode",
+      "name": "Flint 40B Free",
+      "context": 262144,
+      "output": 65536,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1792540800000
+    },
+    {
+      "id": "opencode/iceman-free",
+      "provider": "opencode",
+      "name": "Iceman Free",
+      "context": 262144,
+      "output": 131072,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1793923200000
+    },
+    {
+      "id": "opencode/nemotron-3.5-lightning-free",
+      "provider": "opencode",
+      "name": "Nemotron 3.5 Lightning Free",
+      "context": 262144,
+      "output": 262144,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1786406400000
+    },
+    {
+      "id": "opencode/big-pickle",
+      "provider": "opencode",
+      "name": "Big Pickle",
+      "context": 200000,
+      "output": 32000,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1760659200000
+    },
+    {
+      "id": "opencode/deepseek-v4.1-flash-free",
+      "provider": "opencode",
+      "name": "DeepSeek V4.1 Flash Free",
+      "context": 200000,
+      "output": 32000,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text",
+        "image"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "low",
+        "high",
+        "max"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1792195200000
+    },
+    {
+      "id": "opencode/mimo-v2.6-flash-free",
+      "provider": "opencode",
+      "name": "MiMo-V2.6-Flash Free",
+      "context": 200000,
+      "output": 32000,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1790035200000
+    },
+    {
+      "id": "groq/openai/gpt-oss-120b",
+      "provider": "groq",
+      "name": "GPT OSS 120B",
+      "context": 131072,
+      "output": 65536,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "costIn": 0.15,
+      "costOut": 0.6,
+      "cacheRead": 0.075,
+      "released": 1754352000000
+    },
+    {
+      "id": "groq/openai/gpt-oss-20b",
+      "provider": "groq",
+      "name": "GPT OSS 20B",
+      "context": 131072,
+      "output": 65536,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "costIn": 0.075,
+      "costOut": 0.3,
+      "cacheRead": 0.0375,
+      "released": 1754352000000
+    },
+    {
+      "id": "groq/openai/gpt-oss-safeguard-20b",
+      "provider": "groq",
+      "name": "Safety GPT OSS 20B",
+      "context": 131072,
+      "output": 65536,
+      "status": "beta",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "costIn": 0.075,
+      "costOut": 0.3,
+      "cacheRead": 0.0375,
+      "released": 1761696000000
+    },
+    {
+      "id": "groq/qwen/qwen3.8-27b",
+      "provider": "groq",
+      "name": "Qwen3.8 27B",
+      "context": 131072,
+      "output": 16384,
+      "status": "beta",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text",
+        "image"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "none",
+        "low",
+        "medium",
+        "high"
+      ],
+      "costIn": 0.8,
+      "costOut": 4,
+      "cacheRead": 0,
+      "released": 1786665600000
+    },
+    {
+      "id": "groq/allam-2-7b",
+      "provider": "groq",
+      "name": "ALLaM-2-7b",
+      "context": 4096,
+      "output": 4096,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": false,
+      "reasoning": false,
+      "variants": [],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1737590400000
+    },
+    {
+      "id": "groq/meta-llama/llama-prompt-guard-2-22m",
+      "provider": "groq",
+      "name": "Llama Prompt Guard 2 22M",
+      "context": 512,
+      "output": 512,
+      "status": "beta",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": false,
+      "reasoning": false,
+      "variants": [],
+      "costIn": 0.03,
+      "costOut": 0.03,
+      "cacheRead": 0,
+      "released": 1745884800000
+    },
+    {
+      "id": "groq/meta-llama/llama-prompt-guard-2-86m",
+      "provider": "groq",
+      "name": "Prompt Guard 2 86M",
+      "context": 512,
+      "output": 512,
+      "status": "beta",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": false,
+      "reasoning": false,
+      "variants": [],
+      "costIn": 0.04,
+      "costOut": 0.04,
+      "cacheRead": 0,
+      "released": 1745884800000
+    }
+  ]
+}

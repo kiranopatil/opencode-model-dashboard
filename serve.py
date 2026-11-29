@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Serve the OpenCode model dashboard locally and refresh its data every 2 minutes.
+
+Endpoints:
+  /            dashboard HTML with the latest embedded snapshot
+  /api/models  normalized snapshot JSON (the page polls this every 2 minutes)
+  /health      {ok, generated, models}
+"""
+
+import argparse
+import json
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import build
+
+HERE = Path(__file__).resolve().parent
+SNAPSHOT = HERE / "snapshot.json"
+SYNC_SECONDS = 120
+
+_lock = threading.Lock()
+_state = {"html": None, "snapshot": None}
+
+
+def refresh():
+    """Fetch from OpenCode, regenerate HTML, and atomically swap the served state."""
+    info = build.normalize(build.fetch_models())
+    html = build.render_html(info)
+    SNAPSHOT.write_text(json.dumps(info, indent=2) + "\n")
+    with _lock:
+        _state["html"] = html
+        _state["snapshot"] = info
+    print(f"[{info['generated']}] synced {len(info['models'])} models", flush=True)
+    return info
+
+
+def load_or_refresh():
+    try:
+        return refresh()
+    except Exception as exc:
+        print(f"Startup refresh failed ({exc}); trying cached data", flush=True)
+        if not SNAPSHOT.exists():
+            raise
+        info = json.loads(SNAPSHOT.read_text())
+        with _lock:
+            _state["html"] = build.render_html(info)
+            _state["snapshot"] = info
+        return info
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "OpenCodeDashboard/1.0"
+
+    def _send(self, status, body, content_type):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0].rstrip("/") or "/"
+        if path in ("/", "/index.html"):
+            with _lock:
+                body = _state["html"].encode("utf-8")
+            self._send(200, body, "text/html; charset=utf-8")
+        elif path == "/api/models":
+            with _lock:
+                body = json.dumps(_state["snapshot"], separators=(",", ":")).encode("utf-8")
+            self._send(200, body, "application/json; charset=utf-8")
+        elif path == "/health":
+            with _lock:
+                info = _state["snapshot"]
+            body = json.dumps(
+                {"ok": True, "generated": info["generated"], "models": len(info["models"])}
+            ).encode("utf-8")
+            self._send(200, body, "application/json; charset=utf-8")
+        else:
+            self._send(404, b"Not found", "text/plain; charset=utf-8")
+
+    def log_message(self, fmt, *args):
+        print("[http] " + (fmt % args), flush=True)
+
+
+def sync_loop(stop, interval):
+    while not stop.wait(interval):
+        try:
+            refresh()
+        except Exception as exc:
+            print(f"[warn] sync failed ({exc}); keeping last good snapshot", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--host", default="0.0.0.0", help="bind address (default: all interfaces, for LAN access)")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--interval", type=int, default=SYNC_SECONDS, help="sync seconds (default 120)")
+    args = ap.parse_args()
+
+    load_or_refresh()
+
+    server = None
+    for port in range(args.port, args.port + 20):
+        try:
+            server = ThreadingHTTPServer((args.host, port), Handler)
+            args.port = port
+            break
+        except OSError:
+            continue
+    if server is None:
+        raise SystemExit(f"No free port from {args.port}")
+
+    stop = threading.Event()
+    worker = threading.Thread(target=sync_loop, args=(stop, args.interval), daemon=True)
+    worker.start()
+    urls = [f"http://127.0.0.1:{args.port}/"]
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))  # no packets sent; discovers the LAN interface
+            urls.append(f"http://{s.getsockname()[0]}:{args.port}/")
+    except OSError:
+        pass
+    print(f"Dashboard running at {' and '.join(urls)} (sync every {args.interval}s)", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop.set()
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

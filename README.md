@@ -1,0 +1,67 @@
+# OpenCode Model Dashboard
+
+A live dashboard of the models available in this OpenCode workspace, with each
+model's token capacity (context window and maximum output).
+
+## Running
+
+The server is started and syncs from OpenCode every **2 minutes** (120 seconds):
+
+```sh
+./serve.sh start     # start in background
+./serve.sh status    # PID + health check
+./serve.sh restart   # restart
+./serve.sh stop      # stop
+```
+
+Open **http://192.168.0.8:8765/** from another device on the same Wi-Fi/LAN,
+or **http://127.0.0.1:8765/** on this machine. The server binds to all interfaces
+(`0.0.0.0:8765`) but is not exposed to the internet: there is no router port-forward
+or tunnel, and the machine is behind NAT. The page polls `/api/models` every
+2 minutes and updates in place, so filters and sorting stay intact.
+
+If the machine's IP changes (DHCP), the current address is printed in
+`/tmp/opencode/dashboard.log` on every start; `hostname -I` also shows it.
+
+Logs: `/tmp/opencode/dashboard.log` · PID: `/tmp/opencode/dashboard.pid`
+
+Manual one-shot refresh (also works without the server):
+
+```sh
+./refresh.sh
+```
+
+That calls `opencode api get /api/model`, saves the raw response to
+`models.raw.json`, and regenerates `dashboard.html` with fresh data embedded.
+`dashboard.html` still works standalone via `file://` (with cached data and no
+live polling).
+
+## PDF guide
+
+`opencode-raspberry-pi-guide.pdf` is a 7-page A4 guide covering Raspberry Pi
+installation, connecting providers, choosing models, everyday commands, the live
+model/token table, and the dashboard. The editable source is
+`opencode-raspberry-pi-guide.html`. Regenerate both from the latest snapshot:
+
+```sh
+python3 make_pdf.py
+```
+
+## Endpoints
+
+- `/` — dashboard HTML with embedded snapshot
+- `/api/models` — normalized snapshot JSON
+- `/health` — `{ok, generated, models}`
+
+## What the numbers mean
+
+- **Context tokens** — `limit.context`: total tokens that fit in one request
+  (system prompt, conversation history, and new input combined).
+- **Max output tokens** — `limit.output`: largest reply the model can generate.
+- **Cost / 1M tokens** — USD per million input/output tokens, as reported by OpenCode.
+- These are per-request capacity limits, not remaining billing quota.
+  `/api/experimental/usage/limits` returned `null` because this workspace is not
+  signed in to an OpenCode Console workspace.
+
+The bar column uses a logarithmic scale so 512-token and 1M-token models are
+both visible; hover it for the exact number.
