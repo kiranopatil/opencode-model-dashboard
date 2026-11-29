@@ -36,6 +36,22 @@ That calls `opencode api get /api/model`, saves the raw response to
 `dashboard.html` still works standalone via `file://` (with cached data and no
 live polling).
 
+## GitHub authentication (device code)
+
+Recommended instead of pasting a PAT into chat: install the `gh` CLI locally and
+use GitHub's device-code flow, then let `gh` act as Git's credential helper.
+
+```sh
+gh auth login --web --hostname github.com --git-protocol https --scopes repo
+# visit https://github.com/login/device and enter the one-time code
+gh auth setup-git
+gh auth status
+git push -u origin main
+```
+
+The token is stored by `gh` (system credential store, or `~/.config/gh/hosts.yml`),
+not in this repository's `.git/config`.
+
 ## PDF guide
 
 `opencode-raspberry-pi-guide.pdf` is a 7-page A4 guide covering Raspberry Pi
