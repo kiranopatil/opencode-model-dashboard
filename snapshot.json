@@ -1,19 +1,21 @@
 {
-  "generated": "2026-11-29T13:50:02+00:00",
+  "generated": "2026-12-07T17:27:51+00:00",
   "version": "opencode v2.4.2",
   "directory": "/home/admin",
   "models": [
     {
-      "id": "opencode/beam-free",
+      "id": "opencode/subq-savant-1.4-free",
       "provider": "opencode",
-      "name": "Beam Free",
-      "context": 1048576,
-      "output": 131072,
-      "status": "active",
+      "name": "SubQ Savant 1.4 Free",
+      "context": 4194304,
+      "output": 4194304,
+      "status": "beta",
       "enabled": true,
       "type": "chat",
       "input": [
-        "text"
+        "text",
+        "image",
+        "pdf"
       ],
       "outputTypes": [
         "text"
@@ -22,15 +24,13 @@
       "reasoning": false,
       "variants": [
         "low",
-        "medium",
         "high",
-        "xhigh",
         "max"
       ],
       "costIn": 0,
       "costOut": 0,
       "cacheRead": 0,
-      "released": 1791158400000
+      "released": 1796342400000
     },
     {
       "id": "opencode/hy4-flash-free",
@@ -149,6 +149,35 @@
       "costOut": 0,
       "cacheRead": 0,
       "released": 1794960000000
+    },
+    {
+      "id": "opencode/tinsel-alpha-free",
+      "provider": "opencode",
+      "name": "Tinsel Alpha Free",
+      "context": 1048576,
+      "output": 524288,
+      "status": "active",
+      "enabled": true,
+      "type": "chat",
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio",
+        "pdf"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "max"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1796342400000
     },
     {
       "id": "opencode/flint-40b-free",
@@ -324,9 +353,9 @@
         "medium",
         "high"
       ],
-      "costIn": 0.15,
-      "costOut": 0.6,
-      "cacheRead": 0.075,
+      "costIn": 0.33,
+      "costOut": 0.71,
+      "cacheRead": 0.17,
       "released": 1754352000000
     },
     {
@@ -351,9 +380,9 @@
         "medium",
         "high"
       ],
-      "costIn": 0.075,
-      "costOut": 0.3,
-      "cacheRead": 0.0375,
+      "costIn": 0.17,
+      "costOut": 0.36,
+      "cacheRead": 0.09,
       "released": 1754352000000
     },
     {
@@ -378,9 +407,9 @@
         "medium",
         "high"
       ],
-      "costIn": 0.075,
-      "costOut": 0.3,
-      "cacheRead": 0.0375,
+      "costIn": 0.17,
+      "costOut": 0.36,
+      "cacheRead": 0.09,
       "released": 1761696000000
     },
     {

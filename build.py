@@ -5,9 +5,11 @@ Data comes from the running OpenCode service: `opencode api get /api/model`.
 Run `python3 build.py` (or `./refresh.sh`) to regenerate dashboard.html.
 """
 
+import hashlib
 import json
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -35,13 +37,23 @@ def fetch_models():
         return json.loads(RAW.read_text())
 
 
-def version():
+_version_cache = {"value": None, "at": 0.0}
+
+
+def version(max_age=3600):
+    """Return the OpenCode version, cached for an hour to avoid a subprocess per sync."""
+    now = time.monotonic()
+    cached = _version_cache["value"]
+    if cached is not None and now - _version_cache["at"] < max_age:
+        return cached
     try:
-        return subprocess.run(
+        value = subprocess.run(
             ["opencode", "--version"], capture_output=True, text=True, check=True, timeout=15
         ).stdout.strip()
     except subprocess.SubprocessError:
-        return "unknown"
+        value = cached or "unknown"
+    _version_cache.update(value=value, at=now)
+    return value
 
 
 def normalize(payload):
@@ -190,18 +202,31 @@ HTML = r"""<!doctype html>
 let data = JSON.parse(document.getElementById('data').textContent);
 let models = data.models;
 const SYNC_MS = 120000; // 2 minutes
-const fmt = n => new Intl.NumberFormat('en-US').format(n);
+const numFmt = new Intl.NumberFormat('en-US');
+const fmt = n => numFmt.format(n);
 const compact = n => n >= 1e6 ? (n/1e6).toFixed(n % 1e6 === 0 ? 0 : 2) + 'M'
                     : n >= 1e3 ? Math.round(n/1e3) + 'K' : String(n);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function median(a){ const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2); }
 let maxCtx = 1, minCtx = 1, logSpan = 1;
 function recalcScale(){
-  maxCtx = Math.max(...models.map(m => m.context), 1);
-  minCtx = Math.min(...models.map(m => m.context).filter(n => n > 0), 1);
+  let max = 0, min = Infinity;
+  for (const m of models){
+    if (m.context > max) max = m.context;
+    if (m.context > 0 && m.context < min) min = m.context;
+  }
+  maxCtx = max || 1;
+  minCtx = min === Infinity ? 1 : min;
   logSpan = Math.log10(maxCtx) - Math.log10(minCtx) || 1;
 }
 const barWidth = n => n ? Math.max(5, 5 + 95 * (Math.log10(n) - Math.log10(minCtx)) / logSpan) : 0;
+
+// Precompute the lowercase haystack once per model instead of on every keystroke.
+function prepare(list){
+  for (const m of list){
+    m.searchText = [m.name, m.id, m.provider, m.status, ...m.input].join(' ').toLowerCase();
+  }
+}
 
 function stamp(){
   document.getElementById('version').textContent = data.version;
@@ -211,9 +236,13 @@ function stamp(){
 
 let activeProvider = 'all';
 const chips = document.getElementById('providers');
+let providerKey = '';
 function buildChips(){
   const providers = [...new Set(models.map(m => m.provider))];
   if (!providers.includes(activeProvider)) activeProvider = 'all';
+  const key = activeProvider + '|' + providers.join('|');
+  if (key === providerKey) return providers.length;
+  providerKey = key;
   chips.innerHTML = '';
   ['all', ...providers].forEach(p => {
     const b = document.createElement('button');
@@ -224,28 +253,42 @@ function buildChips(){
   });
   return providers.length;
 }
+let cardsKey = '';
 function buildCards(providerCount){
   const freeCount = models.filter(m => m.costIn === 0 && m.costOut === 0).length;
   const totalCtx = models.reduce((s,m) => s + m.context, 0);
+  const medCtx = median(models.map(m=>m.context));
+  const key = [models.length, providerCount, maxCtx, freeCount, totalCtx, medCtx].join('|');
+  if (key === cardsKey) return;
+  cardsKey = key;
   document.getElementById('cards').innerHTML = [
     ['Models available', fmt(models.length), `${providerCount} providers · ${models.filter(m=>m.enabled).length} enabled`],
     ['Largest context window', fmt(maxCtx), 'tokens in a single request'],
     ['Free models', fmt(freeCount), 'no input or output charge'],
     ['Combined context', compact(totalCtx), 'sum of all model windows'],
-    ['Median context', fmt(median(models.map(m=>m.context))), 'tokens'],
+    ['Median context', fmt(medCtx), 'tokens'],
   ].map(([k,v,d]) => `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
 }
 
 const searchEl = document.getElementById('search'), sortEl = document.getElementById('sort');
-searchEl.oninput = render;
+let searchTimer;
+searchEl.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(render, 150); };
 sortEl.onchange = render;
+
+const tbody = document.getElementById('rows');
+tbody.addEventListener('click', async e => {
+  const b = e.target.closest('.copy');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.id); b.textContent='✓'; setTimeout(()=>b.textContent='⧉',1000); }
+  catch(err){ b.textContent='⚠'; }
+});
 
 function render(){
   const q = searchEl.value.trim().toLowerCase();
   const sort = sortEl.value;
   let list = models.filter(m =>
     (activeProvider === 'all' || m.provider === activeProvider) &&
-    (!q || [m.name, m.id, m.provider, m.status, ...m.input].join(' ').toLowerCase().includes(q))
+    (!q || (m.searchText || '').includes(q))
   );
   const cmp = {
     'context-desc': (a,b) => b.context - a.context,
@@ -258,7 +301,6 @@ function render(){
   list.sort(cmp);
   document.getElementById('count').textContent = `${list.length} of ${models.length} models`;
   document.getElementById('footerCount').textContent = `${list.length} shown`;
-  const tbody = document.getElementById('rows');
   if (!list.length){ tbody.innerHTML = '<tr><td colspan="8" class="empty">No models match this filter.</td></tr>'; return; }
   tbody.innerHTML = list.map(m => {
     const cost = (m.costIn === 0 && m.costOut === 0) ? 'Free' : `$${m.costIn} in / $${m.costOut} out`;
@@ -274,30 +316,48 @@ function render(){
       <td class="caps">${caps.length ? `<span>${esc(caps.join(' · '))}</span>` : '—'}${m.variants.length ? ` <span class="badge">${m.variants.length} variants</span>` : ''}</td>
     </tr>`;
   }).join('');
-  tbody.querySelectorAll('.copy').forEach(b => b.onclick = async () => {
-    try { await navigator.clipboard.writeText(b.dataset.id); b.textContent='✓'; setTimeout(()=>b.textContent='⧉',1000); }
-    catch(e){ b.textContent='⚠'; }
-  });
+}
+
+let etag = null;
+let lastSig = modelSignature(data);
+function modelSignature(d){
+  return d.version + '|' + d.directory + '|' + d.models.map(m =>
+    [m.id, m.context, m.output, m.status, m.enabled ? 1 : 0, m.costIn, m.costOut,
+     m.tools ? 1 : 0, m.reasoning ? 1 : 0, m.input.join('+')].join(':')
+  ).join(',');
+}
+function markSynced(state){
+  state.textContent = '● Live · synced ' + new Date().toLocaleTimeString();
+  state.className = 'sync ok';
 }
 
 async function sync(){
   const state = document.getElementById('syncState');
   try{
-    const res = await fetch('/api/models', {cache:'no-store'});
+    const res = await fetch('/api/models', {
+      cache:'no-store',
+      headers: etag ? {'If-None-Match': etag} : {},
+    });
+    if (res.status === 304){ markSynced(state); return; }
     if(!res.ok) throw new Error('HTTP ' + res.status);
+    etag = res.headers.get('ETag') || etag;
     const fresh = await res.json();
     if(!Array.isArray(fresh.models)) throw new Error('bad payload');
+    const sig = modelSignature(fresh);
+    if (sig === lastSig){ data.generated = fresh.generated; stamp(); markSynced(state); return; }
+    lastSig = sig;
     data = fresh;
     models = fresh.models;
+    prepare(models);
     recalcScale(); stamp(); buildCards(buildChips()); render();
-    state.textContent = '● Live · synced ' + new Date().toLocaleTimeString();
-    state.className = 'sync ok';
+    markSynced(state);
   }catch(e){
     state.textContent = '● Offline · showing cached data';
     state.className = 'sync bad';
   }
 }
 
+prepare(models);
 recalcScale();
 stamp();
 buildCards(buildChips());
@@ -310,6 +370,13 @@ if(/^https?:$/.test(location.protocol)){
 </body>
 </html>
 """
+
+
+def content_signature(info):
+    """Hash of the payload that ignores the volatile `generated` timestamp."""
+    core = {k: v for k, v in info.items() if k != "generated"}
+    payload = json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def render_html(info):

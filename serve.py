@@ -21,18 +21,26 @@ SNAPSHOT = HERE / "snapshot.json"
 SYNC_SECONDS = 120
 
 _lock = threading.Lock()
-_state = {"html": None, "snapshot": None}
+_state = {"html": None, "snapshot": None, "signature": None, "etag": None}
 
 
 def refresh():
     """Fetch from OpenCode, regenerate HTML, and atomically swap the served state."""
     info = build.normalize(build.fetch_models())
+    signature = build.content_signature(info)
+    etag = '"%s"' % signature[:16]
     html = build.render_html(info)
-    SNAPSHOT.write_text(json.dumps(info, indent=2) + "\n")
+    with _lock:
+        changed = signature != _state["signature"]
+    if changed:
+        SNAPSHOT.write_text(json.dumps(info, indent=2) + "\n")
     with _lock:
         _state["html"] = html
         _state["snapshot"] = info
-    print(f"[{info['generated']}] synced {len(info['models'])} models", flush=True)
+        _state["signature"] = signature
+        _state["etag"] = etag
+    print(f"[{info['generated']}] synced {len(info['models'])} models"
+          + ("" if changed else " (unchanged)"), flush=True)
     return info
 
 
@@ -44,20 +52,25 @@ def load_or_refresh():
         if not SNAPSHOT.exists():
             raise
         info = json.loads(SNAPSHOT.read_text())
+        signature = build.content_signature(info)
         with _lock:
             _state["html"] = build.render_html(info)
             _state["snapshot"] = info
+            _state["signature"] = signature
+            _state["etag"] = '"%s"' % signature[:16]
         return info
 
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "OpenCodeDashboard/1.0"
 
-    def _send(self, status, body, content_type):
+    def _send(self, status, body, content_type, extra=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for key, value in (extra or {}).items():
+            self.send_header(key, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -70,12 +83,20 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/models":
             with _lock:
                 body = json.dumps(_state["snapshot"], separators=(",", ":")).encode("utf-8")
-            self._send(200, body, "application/json; charset=utf-8")
+                etag = _state["etag"]
+            if self.headers.get("If-None-Match") == etag:
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
+            self._send(200, body, "application/json; charset=utf-8", {"ETag": etag})
         elif path == "/health":
             with _lock:
                 info = _state["snapshot"]
+                etag = _state["etag"]
             body = json.dumps(
-                {"ok": True, "generated": info["generated"], "models": len(info["models"])}
+                {"ok": True, "generated": info["generated"], "models": len(info["models"]), "etag": etag}
             ).encode("utf-8")
             self._send(200, body, "application/json; charset=utf-8")
         else:

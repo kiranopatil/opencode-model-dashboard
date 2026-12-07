@@ -18,7 +18,9 @@ Open **http://192.168.0.8:8765/** from another device on the same Wi-Fi/LAN,
 or **http://127.0.0.1:8765/** on this machine. The server binds to all interfaces
 (`0.0.0.0:8765`) but is not exposed to the internet: there is no router port-forward
 or tunnel, and the machine is behind NAT. The page polls `/api/models` every
-2 minutes and updates in place, so filters and sorting stay intact.
+2 minutes; the server returns `304 Not Modified` when the model data is unchanged,
+so the table is only rebuilt when something actually changed. Filters and sorting
+stay intact across refreshes.
 
 If the machine's IP changes (DHCP), the current address is printed in
 `/tmp/opencode/dashboard.log` on every start; `hostname -I` also shows it.
@@ -35,6 +37,11 @@ That calls `opencode api get /api/model`, saves the raw response to
 `models.raw.json`, and regenerates `dashboard.html` with fresh data embedded.
 `dashboard.html` still works standalone via `file://` (with cached data and no
 live polling).
+
+The server writes `snapshot.json` only when the model data changes (the volatile
+`generated` timestamp alone does not count), and caches the `opencode --version`
+result for an hour, so an idle 2-minute sync does no file writes or extra
+subprocess calls.
 
 ## Screenshots
 
@@ -74,8 +81,9 @@ python3 make_pdf.py
 ## Endpoints
 
 - `/` — dashboard HTML with embedded snapshot
-- `/api/models` — normalized snapshot JSON
-- `/health` — `{ok, generated, models}`
+- `/api/models` — normalized snapshot JSON; supports `If-None-Match` / `ETag`
+  and answers `304` when nothing changed
+- `/health` — `{ok, generated, models, etag}`
 
 ## What the numbers mean
 

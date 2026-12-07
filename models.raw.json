@@ -4,6 +4,139 @@
   },
   "data": [
     {
+      "id": "tinsel-alpha-free",
+      "modelID": "tinsel-alpha-free",
+      "providerID": "opencode",
+      "type": "chat",
+      "name": "Tinsel Alpha Free",
+      "package": "@opencode/ai/providers/openai/responses",
+      "settings": {
+        "apiKey": "public",
+        "baseURL": "https://opencode.ai/inference/openai/v1"
+      },
+      "capabilities": {
+        "tools": true,
+        "input": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "temperature": true
+      },
+      "variants": [
+        {
+          "id": "max",
+          "settings": {
+            "reasoningEffort": "max",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        }
+      ],
+      "time": {
+        "released": 1796342400000
+      },
+      "cost": [
+        {
+          "input": 0,
+          "output": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "status": "active",
+      "enabled": true,
+      "limit": {
+        "context": 1048576,
+        "output": 524288
+      }
+    },
+    {
+      "id": "subq-savant-1.4-free",
+      "modelID": "subq-savant-1.4-free",
+      "providerID": "opencode",
+      "type": "chat",
+      "family": "subq-savant",
+      "name": "SubQ Savant 1.4 Free",
+      "package": "@opencode/ai/providers/openai-compatible/responses",
+      "settings": {
+        "apiKey": "public",
+        "baseURL": "https://opencode.ai/inference/openai/v1"
+      },
+      "capabilities": {
+        "tools": true,
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "temperature": false
+      },
+      "variants": [
+        {
+          "id": "low",
+          "settings": {
+            "reasoningEffort": "low",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        },
+        {
+          "id": "high",
+          "settings": {
+            "reasoningEffort": "high",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        },
+        {
+          "id": "max",
+          "settings": {
+            "reasoningEffort": "max",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        }
+      ],
+      "time": {
+        "released": 1796342400000
+      },
+      "cost": [
+        {
+          "input": 0,
+          "output": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "status": "beta",
+      "enabled": true,
+      "limit": {
+        "context": 4194304,
+        "output": 4194304
+      }
+    },
+    {
       "id": "seaglass-alpha-free",
       "modelID": "seaglass-alpha-free",
       "providerID": "opencode",
@@ -502,84 +635,6 @@
       }
     },
     {
-      "id": "beam-free",
-      "modelID": "beam-free",
-      "providerID": "opencode",
-      "type": "chat",
-      "family": "beam-free",
-      "name": "Beam Free",
-      "compatibility": {
-        "reasoningField": "reasoning_content"
-      },
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
-        "apiKey": "public",
-        "baseURL": "https://opencode.ai/inference/openai/v1",
-        "provider": "opencode"
-      },
-      "capabilities": {
-        "tools": true,
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "temperature": true
-      },
-      "variants": [
-        {
-          "id": "low",
-          "settings": {
-            "reasoningEffort": "low"
-          }
-        },
-        {
-          "id": "medium",
-          "settings": {
-            "reasoningEffort": "medium"
-          }
-        },
-        {
-          "id": "high",
-          "settings": {
-            "reasoningEffort": "high"
-          }
-        },
-        {
-          "id": "xhigh",
-          "settings": {
-            "reasoningEffort": "xhigh"
-          }
-        },
-        {
-          "id": "max",
-          "settings": {
-            "reasoningEffort": "max"
-          }
-        }
-      ],
-      "time": {
-        "released": 1791158400000
-      },
-      "cost": [
-        {
-          "input": 0,
-          "output": 0,
-          "cache": {
-            "read": 0,
-            "write": 0
-          }
-        }
-      ],
-      "status": "active",
-      "enabled": true,
-      "limit": {
-        "context": 1048576,
-        "output": 131072
-      }
-    },
-    {
       "id": "mimo-v2.6-flash-free",
       "modelID": "mimo-v2.6-flash-free",
       "providerID": "opencode",
@@ -790,10 +845,10 @@
       },
       "cost": [
         {
-          "input": 0.075,
-          "output": 0.3,
+          "input": 0.17,
+          "output": 0.36,
           "cache": {
-            "read": 0.0375,
+            "read": 0.09,
             "write": 0
           }
         }
@@ -899,10 +954,10 @@
       },
       "cost": [
         {
-          "input": 0.075,
-          "output": 0.3,
+          "input": 0.17,
+          "output": 0.36,
           "cache": {
-            "read": 0.0375,
+            "read": 0.09,
             "write": 0
           }
         }
@@ -960,10 +1015,10 @@
       },
       "cost": [
         {
-          "input": 0.15,
-          "output": 0.6,
+          "input": 0.33,
+          "output": 0.71,
           "cache": {
-            "read": 0.075,
+            "read": 0.17,
             "write": 0
           }
         }
