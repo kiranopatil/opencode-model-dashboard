@@ -262,6 +262,7 @@ Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 - [API reference](docs/API.md) — endpoints and snapshot schema
 - [Operations](docs/OPERATIONS.md) — install, services, ports, troubleshooting
 - [Customization](docs/CUSTOMIZATION.md) — theme, sync, job scoring
+- [CI](docs/CI.md) — GitHub Actions workflow and local checks
 - [Contributing](CONTRIBUTING.md) — dev workflow and checks
 - [Security](SECURITY.md) — exposure and reporting
 - [Changelog](CHANGELOG.md)
