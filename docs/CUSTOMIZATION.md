@@ -1,0 +1,174 @@
+# Customization
+
+Everything visible is in `template.html`. After any edit, rebuild:
+
+```sh
+./refresh.sh        # Linux/macOS
+refresh.bat         # Windows
+```
+
+`dashboard.html` is generated — do not edit it directly.
+
+## Theme
+
+Colors are CSS variables at the top of `template.html`:
+
+```css
+:root{
+  --bg:#05070b;      /* page background        */
+  --panel:rgba(13,17,25,.82);
+  --text:#eaf0fb;    /* primary text           */
+  --muted:#8b97ad;   /* secondary text         */
+  --amber:#ffb84d;   /* primary accent         */
+  --cyan:#4fd8ff;    /* secondary accent       */
+  --green:#5be08f;   /* healthy / online       */
+  --red:#ff5c6c;     /* danger / offline       */
+  --violet:#8b7cff;
+  --pink:#ff7ab6;
+}
+```
+
+Change these to reskin the whole cockpit. The three gauges pick their colors from
+their own arguments in `buildCluster()`, so you can also give each dial a distinct
+accent.
+
+### Gauge scale
+
+The center gauge scales its maximum with `niceMax()` so the needle stays sensible as
+usage grows. To pin a fixed scale, replace the `niceMax(...)` call in
+`buildCluster()` with a literal number.
+
+## Sync cadence
+
+| Knob | Where | Default |
+|---|---|---|
+| Server refresh | `--interval` flag / `DEFAULT_INTERVAL` in `run.py` | `300` seconds |
+| Browser poll | `SYNC_MS` in `template.html` | `300000` ms |
+| Version cache | `build.py` (one hour) | `3600` seconds |
+
+```sh
+python3 run.py start --interval 60
+```
+
+Changing the server interval does not change the page poll, and vice versa. Rebuild
+after editing `SYNC_MS`.
+
+## Copy and layout
+
+- Header text is in the `.topbar` section.
+- Panel titles are plain `<h3>` text.
+- The table columns are generated in `render()`: adjust the header row and the row
+  template together.
+- The sidebar cards (`buildSide()`) render usage leaders, token mix, and the provider
+  donut.
+
+## Job recommendations
+
+The "Best model for the job" cards come from the `JOBS` array:
+
+```js
+{
+  id: 'coding',
+  icon: '⌘',
+  title: 'Coding & agents',
+  color: 'var(--amber)',
+  filter: m => m.tools,                  // optional: candidate pool
+  score: m => (m.tools ? 32 : 0)
+           + Math.min(30, Math.log10(m.context + 1) * 5)
+           + (/deepseek|qwen|gpt-oss/i.test(mid(m)) ? 26 : 0),
+}
+```
+
+Rules:
+
+- `score(m)` returns a number; higher wins. Only `m.available` models are ranked.
+- `filter(m)` restricts candidates. Omit it to consider all available models.
+- Use `mid(m)` (provider stripped) for name matching. Matching on `m.id` is a bug:
+  the `opencode/` prefix contains `code`.
+- Tie-break is newest `released` first.
+- Cards show the top pick plus up to two alternates.
+
+### Adding a job
+
+```js
+{
+  id: 'translation',
+  icon: '⇄',
+  title: 'Translation',
+  color: 'var(--cyan)',
+  filter: m => hasIn(m, 'text'),
+  score: m => Math.log10(m.context + 1) * 10
+           + (/qwen|allam|gpt-oss/i.test(mid(m)) ? 20 : 0),
+}
+```
+
+No other wiring is needed: `buildJobs()` iterates `JOBS`, renders the cards, and
+attaches click-to-filter through event delegation on `#jobs`.
+
+### Filtering the table from a card
+
+Clicking a job card sets the search box to the winning model's ID and re-renders.
+To change that behavior, edit the `#jobs` click listener.
+
+### Shared helpers
+
+| Helper | Purpose |
+|---|---|
+| `mid(m)` | Model ID without the `provider/` prefix |
+| `params(m)` | Parameter count parsed from the name (`120b` → `120`) |
+| `hasIn(m, 'image')` | Input-modality test |
+| `whyTags(m)` | Fit tags shown on cards (context, tools, modalities, cost) |
+| `compact(n)` | Human-readable number (`1.2M`, `200K`) |
+| `esc(s)` | HTML escaping for injected strings |
+
+## Adding a column or metric
+
+1. Add the field to `normalize()` in `build.py`.
+2. Add it to the usage/model record.
+3. Update the header row and row template in `render()`.
+4. Run `./refresh.sh` and `make check`.
+5. Document the field in `docs/API.md`.
+
+Keep the embedded JSON escaping intact: `render_html()` already escapes `</` and
+`<!--`, so `esc()` on user-visible strings is the remaining requirement.
+
+## Model status and availability
+
+- `available` is `false` for models used in past sessions but absent from the live
+  catalog. They stay in the table, greyed out, so historical usage is not lost.
+- `status` comes from OpenCode (`active`, `beta`, `unavailable`) and is shown as a
+  pill.
+- To hide unavailable models entirely, filter them out in `render()` — note that this
+  also hides their usage.
+
+## Data source and normalization
+
+`build.py` maps OpenCode's raw payload:
+
+| Snapshot field | Source |
+|---|---|
+| `context` | `limit.context` |
+| `output` | `limit.output` |
+| `input` / `outputTypes` | `modalities.*` |
+| `tools` / `reasoning` | model capability flags |
+| `costIn` / `costOut` / `cacheRead` | `cost.*` |
+| `usage.*` | summed from `/api/session` `tokens.*` |
+
+If OpenCode changes its schema, update `normalize()` and re-check `docs/API.md`.
+
+## Running without OpenCode
+
+If the CLI is unavailable, `build.py` falls back to `models.raw.json`. You can craft
+that file by hand for a demo; the rest of the pipeline works unchanged. Session
+usage falls back to empty when `sessions.raw.json` is missing.
+
+## Verifying changes
+
+```sh
+make check          # compile + template/JSON/id checks
+./refresh.sh
+python3 run.py restart
+curl -s http://127.0.0.1:8765/health
+```
+
+`make check` also runs in CI on push and pull request.

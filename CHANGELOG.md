@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-08
+
+### Added
+
+- Cockpit dashboard layout with speedometer-style token-burn gauge, models-online
+  and prompt-cache dials, and an odometer strip.
+- Per-model lifetime token usage aggregated from OpenCode sessions, including
+  input, output, reasoning, cached reads, cost, and session counts.
+- "Best model for the job" cards for coding, long documents, reasoning, vision,
+  PDFs, video/audio, fast free chat, tool calling, safety guardrails, and
+  Arabic/multilingual workloads. Click a card to filter the model table.
+- Retired models remain listed with their historical usage.
+- Usage leaders, token-mix split, and provider-footprint sidebar.
+- Cross-platform `run.py` manager and Windows `serve.bat`/`refresh.bat` wrappers.
+- Explicit UTF-8 file handling and Windows-safe OpenCode CLI resolution.
+- MIT license, security policy, contributing guide, architecture/API/operations/
+  customization docs, `.gitattributes`, `.editorconfig`, `Makefile`, and CI checks.
+
+### Changed
+
+- Sync interval is now 5 minutes (was 2 minutes) for both server and page.
+- Dashboard source moved to `template.html`; `dashboard.html` is generated.
+- README rewritten with platform, security, configuration, and documentation
+  sections.
+
+## [0.1.0] - 2026-11-29
+
+### Added
+
+- Initial live model dashboard for OpenCode: model catalog, context/output limits,
+  cost, capabilities, filtering, sorting, and standalone `dashboard.html`.
+- Background server with ETag/`304` support, `/health`, and `/api/models`.
+- Raspberry Pi PDF guide and screenshots.
