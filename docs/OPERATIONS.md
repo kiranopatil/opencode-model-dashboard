@@ -77,6 +77,34 @@ python3 run.py serve
 On Windows use `serve.bat stop` / `serve.bat restart`. Stopping is safe at any
 time; the next start rebuilds from live data.
 
+## PDF guide (optional)
+
+The dashboard does not need a browser on the host, but regenerating the PDF guide
+does. Install Chrome, Chromium, or Microsoft Edge, then:
+
+```sh
+make guide          # Linux / macOS / Debian
+guide.bat           # Windows
+python3 make_pdf.py # direct
+```
+
+`make_pdf.py` looks for `chromium`, `chromium-browser`, `google-chrome`, `chrome`,
+`msedge`, and the standard Windows/macOS install paths. If yours is elsewhere:
+
+```sh
+CHROME_PATH=/path/to/chrome python3 make_pdf.py
+```
+
+On Windows (cmd):
+
+```bat
+set CHROME_PATH=C:\Program Files\Google\Chrome\Application\chrome.exe
+guide.bat
+```
+
+The HTML source is written even when no browser is found; only the PDF step is
+skipped, with an explanatory error.
+
 ## Where files live
 
 | File | Location | Purpose |

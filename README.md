@@ -211,9 +211,12 @@ More: [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) ·
 | Windows (cmd/PowerShell) | Supported | `serve.bat` or `py run.py` |
 | WSL | Supported as Linux | `./serve.sh` |
 | Browser client | Any modern browser | open the host URL |
+| PDF guide (optional) | Needs Chrome/Chromium/Edge | `make guide` or `guide.bat` |
 
 Python is used only on the host; no GPU or model weights are required by the
-dashboard. It reads whatever models OpenCode exposes.
+dashboard. It reads whatever models OpenCode exposes. The optional PDF guide
+generator needs a Chromium-based browser to print the HTML; the dashboard itself
+does not.
 
 ---
 
@@ -242,7 +245,8 @@ Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 ├── dashboard.html           # generated, self-contained page
 ├── serve.sh / refresh.sh    # Unix wrappers
 ├── serve.bat / refresh.bat  # Windows wrappers
-├── Makefile                 # make start|stop|status|refresh|check
+├── guide.bat                # Windows PDF guide wrapper
+├── Makefile                 # make start|stop|status|refresh|guide|check
 ├── models.raw.json          # last model catalog
 ├── sessions.raw.json        # last sessions (gitignored)
 ├── snapshot.json            # normalized snapshot (changed only on data change)
@@ -295,8 +299,14 @@ dashboard docs. The editable source is `opencode-raspberry-pi-guide.html`;
 regenerate with:
 
 ```sh
-python3 make_pdf.py
+make guide          # Linux / macOS / Debian
+guide.bat           # Windows
+python3 make_pdf.py # direct, any platform
 ```
+
+PDF generation needs Chrome, Chromium, or Microsoft Edge installed. If the
+browser is not on `PATH`, set `CHROME_PATH` to its executable (for example
+`CHROME_PATH=/usr/bin/chromium` or the Windows `chrome.exe` path).
 
 ---
 

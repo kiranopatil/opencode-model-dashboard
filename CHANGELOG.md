@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `make guide` / `guide.bat` and cross-platform browser discovery for PDF guide
+  generation (Chromium, Chrome, or Edge on Linux, macOS, and Windows).
+
 ### Changed
 
 - Refreshed the PDF guide (now 9 pages) with the cockpit preview, a

@@ -8,7 +8,9 @@ file, then prints it to PDF with headless Chromium.
 import html
 import json
 import math
+import os
 import re
+import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +18,63 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 HTML_OUT = HERE / "opencode-raspberry-pi-guide.html"
 PDF_OUT = HERE / "opencode-raspberry-pi-guide.pdf"
+ENCODING = "utf-8"
+
+
+def opencode_argv(*args):
+    """Return an argv for the OpenCode CLI that also works for Windows shims."""
+    exe = shutil.which("opencode") or "opencode"
+    if os.name == "nt" and exe.lower().endswith((".cmd", ".bat")):
+        return [os.environ.get("COMSPEC", "cmd.exe"), "/c", exe, *args]
+    return [exe, *args]
+
+
+def find_browser():
+    """Locate Chromium, Chrome, or Edge on Linux, macOS, or Windows."""
+    override = os.environ.get("CHROME_PATH") or os.environ.get("BROWSER_PATH")
+    if override and Path(override).exists():
+        return override
+
+    for name in (
+        "chromium",
+        "chromium-browser",
+        "google-chrome",
+        "google-chrome-stable",
+        "chrome",
+        "msedge",
+        "microsoft-edge",
+    ):
+        found = shutil.which(name)
+        if found:
+            return found
+
+    if os.name == "nt":
+        roots = (
+            os.environ.get("PROGRAMFILES"),
+            os.environ.get("PROGRAMFILES(X86)"),
+            os.environ.get("LOCALAPPDATA"),
+        )
+        relatives = (
+            r"Google\Chrome\Application\chrome.exe",
+            r"Microsoft\Edge\Application\msedge.exe",
+            r"Chromium\Application\chrome.exe",
+        )
+        for root in roots:
+            if not root:
+                continue
+            for relative in relatives:
+                candidate = Path(root) / relative
+                if candidate.exists():
+                    return str(candidate)
+
+    for bundle in (
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    ):
+        if Path(bundle).exists():
+            return bundle
+    return None
 
 
 def load_data():
@@ -627,7 +686,12 @@ def main():
     version = "v2"
     try:
         raw_version = subprocess.run(
-            ["opencode", "--version"], capture_output=True, text=True, check=True, timeout=15
+            opencode_argv("--version"),
+            capture_output=True,
+            text=True,
+            encoding=ENCODING,
+            check=True,
+            timeout=15,
         ).stdout.strip()
         if raw_version.startswith("opencode "):
             raw_version = raw_version[len("opencode "):]
@@ -657,18 +721,17 @@ def main():
         doc = doc.replace(key, value)
     HTML_OUT.write_text(doc, encoding="utf-8")
 
-    chromium = None
-    for candidate in ("chromium", "chromium-browser", "google-chrome"):
-        found = subprocess.run(["bash", "-c", f"command -v {candidate}"], capture_output=True, text=True).stdout.strip()
-        if found:
-            chromium = found
-            break
-    if not chromium:
-        raise SystemExit("Chromium not found; HTML source was written but PDF was not generated")
+    browser = find_browser()
+    if not browser:
+        raise SystemExit(
+            "No Chromium, Chrome, or Edge found; HTML source was written but PDF was not "
+            "generated. Install one or set CHROME_PATH to the browser executable."
+        )
 
     subprocess.run(
-        [chromium, "--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
-         "--no-pdf-header-footer", f"--print-to-pdf={PDF_OUT}", HTML_OUT.as_uri()],
+        [browser, "--headless", "--no-sandbox", "--disable-gpu",
+         "--disable-dev-shm-usage", "--no-pdf-header-footer",
+         f"--print-to-pdf={PDF_OUT}", HTML_OUT.as_uri()],
         check=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

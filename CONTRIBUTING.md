@@ -24,13 +24,14 @@ cd opencode-model-dashboard
 
 make check       # byte-compile Python + template/data wiring checks
 make refresh     # rebuild dashboard.html from live OpenCode data
+make guide       # regenerate the PDF guide (needs Chrome/Chromium/Edge)
 make start       # start the server, then open http://127.0.0.1:8765/
 make status
 make stop
 ```
 
-Windows equivalents: `refresh.bat`, `serve.bat start|status|stop`, or
-`py run.py <action>`.
+Windows equivalents: `refresh.bat`, `guide.bat`, `serve.bat start|status|stop`,
+or `py run.py <action>`.
 
 ## What to edit
 

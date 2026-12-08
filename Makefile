@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: help start stop restart status refresh serve check clean
+.PHONY: help start stop restart status refresh serve guide check clean
 
 help:
 	@echo "OpenCode Model Dashboard"
@@ -10,11 +10,12 @@ help:
 	@echo "  make restart   Restart it"
 	@echo "  make status    Show PID and /health JSON"
 	@echo "  make refresh   Rebuild dashboard.html once (no server)"
+	@echo "  make guide     Regenerate the PDF guide (needs Chrome/Chromium/Edge)"
 	@echo "  make serve     Run the server in the foreground"
 	@echo "  make check     Byte-compile Python and run repo sanity checks"
 	@echo "  make clean     Remove Python bytecode caches"
 	@echo ""
-	@echo "Windows: use serve.bat / refresh.bat or 'py run.py <action>'."
+	@echo "Windows: use serve.bat / refresh.bat / guide.bat or 'py run.py <action>'."
 
 start:
 	$(PYTHON) run.py start
@@ -30,6 +31,9 @@ status:
 
 refresh:
 	$(PYTHON) run.py refresh
+
+guide:
+	$(PYTHON) make_pdf.py
 
 serve:
 	$(PYTHON) run.py serve
