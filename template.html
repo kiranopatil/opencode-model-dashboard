@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Model Cluster</title>
+<style>
+  :root{
+    --bg:#05070b; --panel:rgba(13,17,25,.82); --panel2:#0b0f16;
+    --line:rgba(160,180,210,.13); --line2:rgba(160,180,210,.22);
+    --text:#eaf0fb; --muted:#8b97ad; --faint:#5b6578;
+    --amber:#ffb84d; --orange:#ff8a3d; --cyan:#4fd8ff; --green:#5be08f;
+    --red:#ff5c6c; --violet:#8b7cff; --pink:#ff7ab6;
+    --radius:20px; --shadow:0 30px 70px -35px rgba(0,0,0,.95);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text);
+    background:
+      radial-gradient(1100px 560px at 50% -18%, rgba(255,184,77,.13), transparent 62%),
+      radial-gradient(900px 520px at 100% 8%, rgba(79,216,255,.08), transparent 58%),
+      radial-gradient(700px 500px at 0% 90%, rgba(139,124,255,.07), transparent 60%),
+      linear-gradient(180deg,#080b11,#05070b 42%);
+    background-attachment:fixed;
+    font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; padding:28px 24px 64px;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(900px 560px at 50% 0%,#000,transparent 84%);
+    mask-image:radial-gradient(900px 560px at 50% 0%,#000,transparent 84%);
+  }
+  .shell{max-width:1320px;margin:0 auto;position:relative;z-index:1}
+
+  /* ── top bar ── */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+        background:linear-gradient(150deg,#1a2130,#0b0f16);border:1px solid rgba(255,184,77,.32);
+        box-shadow:0 0 0 1px rgba(255,184,77,.08),0 12px 30px -12px rgba(255,184,77,.55)}
+  .logo svg{display:block}
+  h1{font-size:19px;margin:0;letter-spacing:-.4px;font-weight:680}
+  h1 span{color:var(--muted);font-weight:460}
+  .brand p{margin:1px 0 0;color:var(--faint);font-size:11.5px;letter-spacing:.02em}
+  .topright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .meta-chip{font-size:10.5px;color:var(--muted);background:rgba(255,255,255,.03);
+             border:1px solid var(--line);padding:7px 10px;border-radius:9px;white-space:nowrap;
+             font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+  .meta-chip b{color:var(--text);font-weight:600}
+  .status-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;
+               background:rgba(91,224,143,.07);border:1px solid rgba(91,224,143,.28);color:var(--green);
+               font-size:11px;font-weight:650;white-space:nowrap;letter-spacing:.02em}
+  .status-pill.bad{background:rgba(255,92,108,.07);border-color:rgba(255,92,108,.32);color:var(--red)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;
+       box-shadow:0 0 10px currentColor;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+
+  /* ── cockpit cluster ── */
+  .cluster{position:relative;overflow:hidden;border-radius:26px;border:1px solid rgba(255,255,255,.09);
+           background:
+             radial-gradient(700px 320px at 50% -25%, rgba(255,184,77,.10), transparent 68%),
+             radial-gradient(500px 260px at 100% 120%, rgba(79,216,255,.07), transparent 70%),
+             linear-gradient(180deg,#0d121b,#080b11);
+           box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06);
+           padding:20px 24px 18px;margin-bottom:16px}
+  .cluster::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+           background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                            linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+           background-size:20px 20px;
+           -webkit-mask-image:radial-gradient(85% 75% at 50% 45%,#000,transparent);
+           mask-image:radial-gradient(85% 75% at 50% 45%,#000,transparent)}
+  .cluster-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;
+                gap:16px;flex-wrap:wrap;margin-bottom:4px}
+  .eyebrow{display:inline-block;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;
+           color:var(--amber);font-weight:700;margin-bottom:5px}
+  .cluster-head h2{margin:0;font-size:21px;letter-spacing:-.5px;font-weight:680}
+  .cluster-head h2 em{font-style:normal;color:var(--faint);font-weight:420}
+  .cluster-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .indicator-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .ind{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);
+       text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+  .ind b{color:var(--text);font-variant-numeric:tabular-nums}
+  .led{width:7px;height:7px;border-radius:50%;background:var(--lc,var(--amber));
+       box-shadow:0 0 8px var(--lc,var(--amber))}
+  .sync-tag{font-size:9px;letter-spacing:.16em;color:var(--faint);border:1px solid var(--line);
+            border-radius:999px;padding:5px 9px;text-transform:uppercase;white-space:nowrap}
+
+  .gauges{position:relative;display:flex;align-items:flex-end;justify-content:center;
+          gap:clamp(4px,3.5vw,44px);padding:8px 6px 2px;flex-wrap:wrap}
+  .gauge{width:200px;max-width:31%;flex:none}
+  .gauge.big{width:268px;max-width:40%}
+  .gauge svg{width:100%;height:auto;display:block;overflow:visible}
+  .gauge-label{text-align:center;margin-top:2px;font-size:9.5px;letter-spacing:.18em;
+               text-transform:uppercase;color:var(--faint);font-weight:650}
+  .gauge.big .gauge-label{color:var(--muted);font-size:10px}
+
+  .odometer{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:14px}
+  .odo-item{position:relative;overflow:hidden;background:linear-gradient(180deg,#0a0e15,#070a10);
+            border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:9px 12px}
+  .odo-item::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;
+            background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
+  .odo-k{display:block;font-size:8.5px;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;font-weight:650}
+  .odo-v{display:block;margin-top:3px;font:650 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+         color:#ffd79a;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(255,184,77,.35)}
+  .odo-item:nth-child(even) .odo-v{color:#bfe9ff;text-shadow:0 0 16px rgba(79,216,255,.32)}
+
+  /* ── layout ── */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+         -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);overflow:hidden}
+  .panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:17px 19px 11px}
+  .panel-head h3{margin:0;font-size:15px;letter-spacing:-.2px}
+  .panel-head p{margin:3px 0 0;color:var(--faint);font-size:11px}
+  .count{color:var(--muted);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 19px 13px}
+  input,select{background:rgba(7,10,16,.75);color:var(--text);border:1px solid var(--line);border-radius:10px;
+               padding:9px 12px;font:inherit;font-size:12.5px;outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus{border-color:rgba(255,184,77,.6);box-shadow:0 0 0 3px rgba(255,184,77,.12)}
+  input[type=search]{min-width:210px;flex:1;max-width:330px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+        padding:7px 13px;cursor:pointer;font-size:11.5px;transition:all .15s}
+  .chip:hover{color:var(--text);border-color:var(--line2)}
+  .chip.on{background:rgba(255,184,77,.13);border-color:rgba(255,184,77,.6);color:#ffe2b0;
+           box-shadow:0 0 0 3px rgba(255,184,77,.08)}
+  .toolbar .count{margin-left:auto}
+
+  /* ── table ── */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:780px}
+  thead th{position:sticky;top:0;z-index:1;text-align:left;color:var(--faint);font-size:9.5px;font-weight:650;
+           text-transform:uppercase;letter-spacing:.1em;padding:11px 15px;border-top:1px solid var(--line);
+           border-bottom:1px solid var(--line);background:rgba(11,15,22,.95);white-space:nowrap}
+  thead th.right{text-align:right}
+  tbody td{padding:12px 15px;border-bottom:1px solid rgba(160,180,210,.07);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .12s}
+  tbody tr:hover{background:rgba(255,184,77,.045)}
+  tbody tr.unavailable{opacity:.48}
+  tbody tr.unavailable .avatar{filter:grayscale(1)}
+
+  .model{display:flex;align-items:center;gap:11px;min-width:215px}
+  .avatar{width:35px;height:35px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;
+          font-size:12px;font-weight:700;background:var(--pc,var(--violet));
+          box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 6px 18px -9px var(--pc,var(--violet))}
+  .model-name{font-weight:640;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .model-id{display:flex;align-items:center;gap:5px;margin-top:2px;
+            font:10.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--faint)}
+  .prov-dot{width:6px;height:6px;border-radius:50%;flex:none}
+  .copy{border:none;background:none;color:var(--faint);cursor:pointer;padding:0 2px;font-size:11px;line-height:1;transition:color .15s}
+  .copy:hover{color:var(--amber)}
+  .mini{font-size:9px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;font-weight:500}
+
+  .cell-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stat{font-size:13px;font-weight:600;letter-spacing:-.2px}
+  .hint{font-size:10px;color:var(--faint);margin-top:1px;white-space:nowrap}
+  .bar{height:5px;border-radius:99px;background:rgba(160,180,210,.13);overflow:hidden;margin-top:5px;min-width:86px}
+  .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--green))}
+  .bar.usage>i{background:linear-gradient(90deg,var(--amber),var(--orange))}
+
+  .pill{display:inline-block;font-size:9px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;
+        padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .pill.active{color:var(--green);border-color:rgba(91,224,143,.34);background:rgba(91,224,143,.07)}
+  .pill.beta{color:var(--amber);border-color:rgba(255,184,77,.34);background:rgba(255,184,77,.07)}
+  .pill.unavailable{color:var(--faint);border-color:var(--line);background:rgba(160,180,210,.05)}
+  .pill.free{color:var(--green);border-color:rgba(91,224,143,.3);background:rgba(91,224,143,.06);text-transform:none;font-size:10px}
+  .cost{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tags{display:flex;gap:4px;flex-wrap:wrap}
+  .tag{font-size:9.5px;color:#aeb9d1;border:1px solid var(--line);border-radius:6px;padding:2px 6px;
+       background:rgba(255,255,255,.02);white-space:nowrap}
+  .dash{color:var(--faint)}
+  .empty{padding:48px;text-align:center;color:var(--faint)}
+
+  /* ── job guide ── */
+  .jobs{margin-bottom:16px;padding-bottom:2px}
+  .jobs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px;padding:2px 18px 16px}
+  .job{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;
+       background:linear-gradient(165deg,rgba(20,26,38,.9),rgba(10,14,21,.85));
+       padding:13px 14px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+  .job:hover{border-color:rgba(255,184,77,.5);transform:translateY(-2px);
+             box-shadow:0 14px 30px -20px rgba(255,184,77,.75)}
+  .job::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.1;
+              background:radial-gradient(130px 74px at 100% 0%,var(--jc,var(--amber)),transparent 72%)}
+  .job-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .job-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+           color:var(--jc,var(--amber));border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .job-title{font-size:11.5px;font-weight:650;letter-spacing:-.1px;color:var(--text)}
+  .job-pick{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .job-name{font-size:12.5px;font-weight:660;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .job-fit{font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);
+           border:1px solid rgba(255,184,77,.35);background:rgba(255,184,77,.08);
+           border-radius:999px;padding:2px 6px;flex:none;font-weight:700}
+  .job-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+  .job-tag{font-size:8.5px;color:var(--muted);border:1px solid var(--line);border-radius:5px;
+           padding:1px 5px;background:rgba(255,255,255,.02)}
+  .job-alt{margin-top:8px;font-size:9.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ── sidebar ── */
+  .side{display:flex;flex-direction:column;gap:14px}
+  .card{padding:16px 18px;border-radius:var(--radius);border:1px solid var(--line);
+        background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:13px}
+  .card-head h3{margin:0;font-size:12.5px;letter-spacing:-.1px}
+  .card-tag{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:600}
+
+  .leaders{display:flex;flex-direction:column;gap:11px}
+  .leader{display:flex;align-items:center;gap:10px}
+  .leader-rank{width:16px;flex:none;text-align:center;font-size:10px;color:var(--faint);font-weight:700;font-variant-numeric:tabular-nums}
+  .leader-main{flex:1;min-width:0}
+  .leader-name{display:block;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+  .leader-track{display:block;height:5px;border-radius:99px;background:rgba(160,180,210,.13);overflow:hidden}
+  .leader-track>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--orange))}
+  .leader-val{flex:none;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+  .side-empty{color:var(--faint);font-size:11.5px;text-align:center;padding:14px 0}
+
+  .mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(160,180,210,.12);margin-bottom:12px}
+  .mix>span{height:100%;min-width:2px}
+  .legend{display:flex;flex-direction:column;gap:7px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:11px}
+  .sw{width:8px;height:8px;border-radius:3px;flex:none}
+  .lg-name{color:var(--muted);text-transform:capitalize}
+  .lg-val{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;font-size:11px}
+  .lg-pct{color:var(--faint);font-variant-numeric:tabular-nums;font-size:10.5px;min-width:34px;text-align:right}
+
+  .donut-row{display:flex;align-items:center;gap:18px}
+  .donut{position:relative;width:104px;height:104px;border-radius:50%;flex:none;
+         background:conic-gradient(var(--amber) 0deg 360deg)}
+  .donut::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#0a0e15;
+                box-shadow:inset 0 0 0 1px var(--line)}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+  .donut-center b{font-size:20px;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:#ffd79a}
+  .donut-center small{font-size:8.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
+  .donut-row .legend{flex:1;min-width:0}
+
+  .about p{margin:0;color:var(--muted);font-size:11.5px;line-height:1.65}
+  .about b{color:var(--text);font-weight:600}
+  .about code{font:10px ui-monospace,SFMono-Regular,Menlo,monospace;color:#b9c4d9;
+              background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--faint);
+         font-size:10px;margin-top:16px}
+  footer code{font:9.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9aa6c0}
+
+  @media(max-width:1080px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}}
+  @media(max-width:820px){
+    .odometer{grid-template-columns:repeat(3,1fr)}
+    .gauge{max-width:46%}
+    .gauge.big{max-width:58%}
+  }
+  @media(max-width:720px){
+    body{padding:18px 12px 48px}
+    .cluster{padding:16px 14px}
+    .gauges{gap:6px}
+    .gauge{width:142px}
+    .gauge.big{width:206px}
+    .odometer{grid-template-columns:repeat(2,1fr)}
+    .side{grid-template-columns:1fr}
+    .topright .meta-chip:nth-child(2){display:none}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4 17a8 8 0 1 1 16 0" stroke="#ffb84d" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M12 17l4.2-5.4" stroke="#4fd8ff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="17" r="2" fill="#ffb84d"/>
+        </svg>
+      </div>
+      <div>
+        <h1>OpenCode <span>Model Cluster</span></h1>
+        <p>Local AI cockpit · capacity &amp; live token telemetry</p>
+      </div>
+    </div>
+    <div class="topright">
+      <span class="meta-chip">ver <b id="version"></b></span>
+      <span class="meta-chip">upd <b id="generated"></b></span>
+      <span class="status-pill" id="syncState"><span class="dot"></span><span id="syncText">File mode</span></span>
+    </div>
+  </header>
+
+  <section class="cluster">
+    <div class="cluster-head">
+      <div>
+        <span class="eyebrow">Live telemetry</span>
+        <h2>Model cluster <em>· cockpit</em></h2>
+      </div>
+      <div class="cluster-right">
+        <div class="indicator-row" id="indicators"></div>
+        <span class="sync-tag">sync 5 min</span>
+      </div>
+    </div>
+    <div class="gauges" id="gauges"></div>
+    <div class="odometer" id="odometer"></div>
+  </section>
+
+  <section class="panel jobs">
+    <div class="panel-head">
+      <div>
+        <h3>Best model for the job</h3>
+        <p>Auto-ranked from capabilities, context, cost and status · click a card to filter the table</p>
+      </div>
+      <span class="card-tag">top 3</span>
+    </div>
+    <div class="jobs-grid" id="jobs"></div>
+  </section>
+
+  <div class="layout">
+    <main class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Models</h3>
+          <p>Capacity per request and lifetime token usage</p>
+        </div>
+        <div class="count" id="count"></div>
+      </div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search models, IDs, providers…" autocomplete="off">
+        <div class="chips" id="providers"></div>
+        <select id="sort" title="Sort models">
+          <option value="context-desc">Largest context</option>
+          <option value="context-asc">Smallest context</option>
+          <option value="output-desc">Largest output</option>
+          <option value="name-asc">Name (A–Z)</option>
+          <option value="provider">Provider</option>
+          <option value="cost">Cheapest input</option>
+          <option value="usage-desc">Most used</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Model</th>
+            <th class="right">Context</th>
+            <th class="right">Max output</th>
+            <th>Token usage</th>
+            <th>Status</th>
+            <th>Cost / 1M</th>
+            <th>Capabilities</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <aside class="side">
+      <section class="card">
+        <div class="card-head"><h3>Usage leaders</h3><span class="card-tag">tokens</span></div>
+        <div class="leaders" id="leaders"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Token mix</h3><span class="card-tag">consumed</span></div>
+        <div class="mix" id="mix"></div>
+        <div class="legend" id="mixLegend"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Provider footprint</h3><span class="card-tag">available</span></div>
+        <div class="donut-row">
+          <div class="donut" id="donut"><span class="donut-center"><b id="donutTotal">0</b><small>models</small></span></div>
+          <div class="legend" id="provLegend"></div>
+        </div>
+      </section>
+      <section class="card about">
+        <div class="card-head"><h3>About this data</h3></div>
+        <p><b>Capacity</b> is the context window a model can take per request, not a billing balance. <b>Usage</b> is summed from every OpenCode session on this machine (input + output + reasoning); cached reads are tracked separately. Retired models stay listed so their history remains visible.</p>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    <span>Source: <code>opencode api get /api/model</code> + <code>/api/session</code> · workspace <code id="directory"></code></span>
+    <span id="footerCount"></span>
+  </footer>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+let data = JSON.parse(document.getElementById('data').textContent);
+let models = data.models;
+const SYNC_MS = 300000; // 5 minutes
+const numFmt = new Intl.NumberFormat('en-US');
+const fmt = n => numFmt.format(n);
+const compact = n => n >= 1e6 ? (n/1e6).toFixed(n % 1e6 === 0 ? 0 : 2).replace(/\.?0+$/,'') + 'M'
+                    : n >= 1e3 ? Math.round(n/1e3) + 'K' : String(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (a,b) => b ? Math.max(1, Math.round(100 * a / b)) : 0;
+
+const PROV = { opencode:'#8b7cff', groq:'#ff7ab6', explabs:'#f7bd5b', anthropic:'#f7bd5b', openai:'#5be08f', google:'#5ea8ff' };
+const provColor = p => PROV[p] || '#4fd8ff';
+const initials = n => String(n).split(/[\s\-_/]+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase() || '?';
+
+/* ── analog gauge ─────────────────────────────────────────── */
+const RAD = Math.PI / 180;
+function polar(cx,cy,r,a){ const t = a * RAD; return [cx + r*Math.cos(t), cy + r*Math.sin(t)]; }
+function arcPath(cx,cy,r,a0,a1){
+  const [x0,y0] = polar(cx,cy,r,a0), [x1,y1] = polar(cx,cy,r,a1);
+  const large = (a1 - a0) > 180 ? 1 : 0;
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function niceMax(v){
+  if (!(v > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+  return m * p;
+}
+function gauge(o){
+  const size = o.size || 200, value = o.value || 0, max = o.max || 1;
+  const color = o.color || '#ffb84d';
+  const cx = size/2, cy = size/2;
+  const arcR = size*0.35, thick = size*0.05;
+  const start = 135, sweep = 270;
+  const frac = max > 0 ? Math.min(1, Math.max(0, value/max)) : 0;
+  const endA = start + sweep*frac;
+  const gid = 'g' + o.id;
+
+  let ticks = '';
+  for (let i = 0; i <= 10; i++){
+    const a = start + sweep*i/10, major = i % 2 === 0;
+    const r1 = arcR + thick*0.9 + size*0.02;
+    const r2 = r1 + (major ? size*0.044 : size*0.026);
+    const p1 = polar(cx,cy,r1,a), p2 = polar(cx,cy,r2,a);
+    ticks += `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}"
+      stroke="${major ? 'rgba(226,235,250,.55)' : 'rgba(226,235,250,.16)'}"
+      stroke-width="${major ? 1.5 : 1}" stroke-linecap="round"/>`;
+  }
+
+  const [nx,ny] = polar(cx,cy,arcR*0.8,endA);
+  const valueY = cy + size*0.205;
+  return `<div class="gauge${size >= 240 ? ' big' : ''}">
+    <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(o.label)} ${esc(o.display)}">
+      <defs>
+        <linearGradient id="${gid}" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="${color}" stop-opacity=".45"/>
+          <stop offset="1" stop-color="${color}"/>
+        </linearGradient>
+      </defs>
+      ${ticks}
+      <path d="${arcPath(cx,cy,arcR,start,start+sweep)}" fill="none"
+            stroke="rgba(255,255,255,.07)" stroke-width="${thick}" stroke-linecap="round"/>
+      ${frac > 0 ? `<path d="${arcPath(cx,cy,arcR,start,endA)}" fill="none" stroke="url(#${gid})"
+            stroke-width="${thick}" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${color})"/>` : ''}
+      <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${color}"
+            stroke-width="${size*0.011}" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${color})"/>
+      <circle cx="${cx}" cy="${cy}" r="${size*0.03}" fill="#070a10" stroke="${color}" stroke-width="${size*0.011}"/>
+      <rect x="${cx-size*0.2}" y="${cy+size*0.10}" width="${size*0.4}" height="${size*0.185}"
+            rx="${size*0.03}" fill="#070a10" stroke="rgba(255,255,255,.06)"/>
+      <text x="${cx}" y="${valueY}" text-anchor="middle" fill="${color}"
+            font-family="ui-monospace,SFMono-Regular,Menlo,monospace"
+            font-size="${size*0.105}" font-weight="700" letter-spacing="-0.5">${esc(o.display)}</text>
+      <text x="${cx}" y="${cy+size*0.262}" text-anchor="middle" fill="#77839a"
+            font-family="ui-monospace,monospace" font-size="${size*0.031}"
+            letter-spacing="1.2">${esc(o.unit)}</text>
+    </svg>
+    <div class="gauge-label">${esc(o.label)}</div>
+  </div>`;
+}
+
+function buildCluster(){
+  const avail = models.filter(m => m.available);
+  const u = data.usage || {};
+  const free = avail.filter(m => m.costIn === 0 && m.costOut === 0).length;
+  const cap = data.availableTokens != null ? data.availableTokens : avail.reduce((s,m) => s + m.context, 0);
+  const totalTokens = u.total || 0;
+  const cacheBase = (u.cacheRead || 0) + (u.input || 0);
+  const cacheHit = cacheBase ? 100 * (u.cacheRead || 0) / cacheBase : 0;
+
+  const provs = {};
+  avail.forEach(m => provs[m.provider] = (provs[m.provider] || 0) + 1);
+  const entries = Object.entries(provs).sort((a,b) => b[1] - a[1]);
+  document.getElementById('indicators').innerHTML = entries.map(([p,n]) =>
+    `<span class="ind"><span class="led" style="--lc:${provColor(p)}"></span>${esc(p)} <b>${n}</b></span>`).join('');
+
+  document.getElementById('gauges').innerHTML =
+    gauge({ id:'models', value:avail.length, max:Math.max(models.length,1), display:String(avail.length),
+            unit:'ONLINE', label:'Models', color:'#4fd8ff', size:198 }) +
+    gauge({ id:'tokens', value:totalTokens, max:niceMax(totalTokens), display:compact(totalTokens),
+            unit:'TOKENS', label:'Token burn', color:'#ffb84d', size:256 }) +
+    gauge({ id:'cache', value:cacheHit, max:100, display:Math.round(cacheHit) + '%',
+            unit:'CACHE HIT', label:'Prompt cache', color:'#5be08f', size:198 });
+
+  const tiles = [
+    ['Capacity', compact(cap)],
+    ['Sessions', fmt(data.sessionCount || 0)],
+    ['Used models', fmt(data.usedModels || 0)],
+    ['Free', fmt(free)],
+    ['Providers', fmt(entries.length)],
+  ];
+  document.getElementById('odometer').innerHTML = tiles.map(([k,v]) =>
+    `<div class="odo-item"><span class="odo-k">${esc(k)}</span><span class="odo-v">${esc(v)}</span></div>`).join('');
+}
+
+/* ── best model for the job ───────────────────────────────── */
+const hasIn = (m,t) => (m.input || []).includes(t);
+const mid = m => String(m.id).replace(/^[^/]+\//, '');
+const params = m => { const x = mid(m).match(/(\d+(?:\.\d+)?)b/i); return x ? parseFloat(x[1]) : 0; };
+const rankTie = (a,b) => (b.m.released || 0) - (a.m.released || 0);
+
+const JOBS = [
+  { id:'coding', icon:'⌘', title:'Coding & agents', color:'var(--amber)',
+    score: m => (m.tools ? 32 : 0) + Math.min(30, Math.log10(m.context + 1) * 5)
+             + Math.min(18, Math.log10(m.output + 1) * 4)
+             + (/deepseek|qwen|gpt-oss|coder|code/i.test(mid(m)) ? 26 : 0)
+             + Math.min(6, params(m) / 20)
+             + (m.status === 'active' ? 6 : 0) + (m.costIn === 0 ? 8 : 0) },
+  { id:'long', icon:'▤', title:'Long documents', color:'var(--cyan)',
+    score: m => Math.log10(m.context + 1) * 22 + Math.log10(m.output + 1) * 4
+             + (hasIn(m,'pdf') ? 4 : 0) + (m.status === 'active' ? 4 : 0) },
+  { id:'reason', icon:'◎', title:'Deep reasoning', color:'var(--violet)',
+    score: m => Math.min(34, Math.log10(m.context + 1) * 6)
+             + Math.min(22, Math.log10(m.output + 1) * 4)
+             + (/deepseek|qwen|gpt-oss/i.test(mid(m)) ? 28 : 0)
+             + Math.min(8, params(m) / 20) + (/deepseek/i.test(mid(m)) ? 4 : 0)
+             + (m.status === 'active' ? 5 : 0) },
+  { id:'vision', icon:'◉', title:'Vision & screenshots', color:'var(--pink)', filter: m => hasIn(m,'image'),
+    score: m => Math.log10(m.context + 1) * 8 + Math.log10(m.output + 1) * 3
+             + (/vl|vision/i.test(mid(m)) ? 30 : 0) + (/mimo|qwen/i.test(mid(m)) ? 18 : 0)
+             + (/deepseek|hy4/i.test(mid(m)) ? 12 : 0) + (m.status === 'active' ? 4 : 0) },
+  { id:'pdf', icon:'⎙', title:'PDF extraction', color:'var(--amber)', filter: m => hasIn(m,'pdf'),
+    score: m => Math.log10(m.context + 1) * 24 + Math.log10(m.output + 1) * 3 },
+  { id:'media', icon:'▶', title:'Video & audio', color:'var(--green)',
+    filter: m => hasIn(m,'video') || hasIn(m,'audio'),
+    score: m => Math.log10(m.context + 1) * 20 + Math.log10(m.output + 1) * 3 + (m.status === 'active' ? 4 : 0) },
+  { id:'fast', icon:'⚡', title:'Fast free chat', color:'var(--amber)',
+    filter: m => m.costIn === 0 && m.costOut === 0,
+    score: m => 20 + (/flash|lightning|hy4/i.test(mid(m)) ? 40 : 0)
+             + (m.status === 'active' ? 8 : 0) + (m.tools ? 4 : 0)
+             - Math.min(12, Math.log10(m.context + 1) * 3) },
+  { id:'tools', icon:'⚙', title:'Tool calling', color:'var(--cyan)', filter: m => m.tools,
+    score: m => 30 + Math.min(26, Math.log10(m.context + 1) * 5)
+             + Math.min(16, Math.log10(m.output + 1) * 4)
+             + (/deepseek|qwen|gpt-oss/i.test(mid(m)) ? 10 : 0)
+             + Math.min(6, params(m) / 20)
+             + (m.status === 'active' ? 6 : 0) + (m.costIn === 0 ? 3 : 0) },
+  { id:'safety', icon:'⛨', title:'Safety guardrails', color:'var(--red)', filter: m => /guard/i.test(mid(m)),
+    score: m => 100 - Math.min(40, m.context / 50) + (/86m/i.test(mid(m)) ? 2 : 0) },
+  { id:'arabic', icon:'أ', title:'Arabic & multilingual', color:'var(--green)',
+    filter: m => /allam|qwen|gpt-oss/i.test(mid(m)),
+    score: m => (/allam/i.test(mid(m)) ? 60 : 0) + (/qwen/i.test(mid(m)) ? 30 : 0)
+             + Math.log10(m.context + 1) * 4 + (m.status === 'active' ? 5 : 0) },
+];
+
+function whyTags(m){
+  const t = [];
+  if (m.context) t.push(compact(m.context) + ' context');
+  if (m.tools) t.push('tools');
+  const mods = (m.input || []).filter(x => x !== 'text');
+  if (mods.length) t.push(mods.join('/'));
+  if (m.costIn === 0 && m.costOut === 0) t.push('free');
+  else if (m.costIn != null) t.push('$' + m.costIn + '/M in');
+  if (m.output) t.push(compact(m.output) + ' out');
+  if (m.status && m.status !== 'active') t.push(m.status);
+  return t;
+}
+
+function buildJobs(){
+  const avail = models.filter(m => m.available);
+  const html = JOBS.map(job => {
+    const pool = avail.filter(m => job.filter ? job.filter(m) : true);
+    const ranked = pool.map(m => ({ m, s: job.score(m) }))
+                       .sort((a,b) => b.s - a.s || rankTie(a,b)).slice(0,3);
+    if (!ranked.length) return '';
+    const top = ranked[0].m;
+    const tags = whyTags(top).slice(0,4).map(t => `<span class="job-tag">${esc(t)}</span>`).join('');
+    const alt = ranked.slice(1).map(x => esc(x.m.name)).join(' · ');
+    return `<article class="job" style="--jc:${job.color}" data-model="${esc(top.id)}"
+              title="Filter the table to ${esc(top.name)}">
+      <div class="job-top"><span class="job-ico">${job.icon}</span><span class="job-title">${esc(job.title)}</span></div>
+      <div class="job-pick"><span class="job-name">${esc(top.name)}</span><span class="job-fit">best</span></div>
+      <div class="job-tags">${tags}</div>
+      <div class="job-alt">${alt ? 'Next: ' + alt : '&nbsp;'}</div>
+    </article>`;
+  }).join('');
+  document.getElementById('jobs').innerHTML = html || '<div class="side-empty">No available models.</div>';
+}
+
+document.getElementById('jobs').addEventListener('click', e => {
+  const card = e.target.closest('.job');
+  if (!card) return;
+  const s = document.getElementById('search');
+  s.value = card.dataset.model;
+  render();
+  const table = document.querySelector('main.panel');
+  if (table) table.scrollIntoView({ behavior:'smooth', block:'start' });
+});
+
+/* ── sidebar ──────────────────────────────────────────────── */
+let sideKey = '';
+function buildSide(){
+  const u = data.usage || {};
+  const top = models.filter(m => (m.usage?.total || 0) > 0)
+                    .sort((a,b) => b.usage.total - a.usage.total).slice(0,6);
+  const topMax = top.length ? top[0].usage.total : 1;
+  const leaders = top.length ? top.map((m,i) =>
+    `<div class="leader">
+       <span class="leader-rank">${i+1}</span>
+       <span class="leader-main">
+         <span class="leader-name" title="${esc(m.id)}">${esc(m.name)}</span>
+         <span class="leader-track"><i style="width:${pct(m.usage.total, topMax)}%"></i></span>
+       </span>
+       <span class="leader-val">${compact(m.usage.total)}</span>
+     </div>`).join('') : '<div class="side-empty">No token usage recorded yet.</div>';
+
+  const parts = [
+    ['Input', u.input || 0, 'var(--violet)'],
+    ['Output', u.output || 0, 'var(--cyan)'],
+    ['Reasoning', u.reasoning || 0, 'var(--pink)'],
+  ];
+  const sum = parts.reduce((s,p) => s + p[1], 0);
+  const mix = sum ? parts.map(([,v,c]) => `<span style="width:${(100*v/sum).toFixed(2)}%;background:${c}"></span>`).join('')
+                  : '<span style="width:100%;background:rgba(160,180,210,.14)"></span>';
+  const mixLegend = parts.map(([name,v,c]) =>
+    `<div class="legend-item"><span class="sw" style="background:${c}"></span>
+       <span class="lg-name">${name}</span>
+       <span class="lg-pct">${sum ? Math.round(100*v/sum) : 0}%</span>
+       <span class="lg-val">${compact(v)}</span>
+     </div>`).join('');
+
+  const avail = models.filter(m => m.available);
+  const by = {};
+  avail.forEach(m => by[m.provider] = (by[m.provider] || 0) + 1);
+  const entries = Object.entries(by).sort((a,b) => b[1] - a[1]);
+  const total = entries.reduce((s,e) => s + e[1], 0) || 1;
+  let acc = 0;
+  const stops = entries.map(([p,n]) => {
+    const start = acc / total * 360; acc += n;
+    return `${provColor(p)} ${start.toFixed(2)}deg ${(acc / total * 360).toFixed(2)}deg`;
+  }).join(', ');
+  const provLegend = entries.map(([p,n]) =>
+    `<div class="legend-item"><span class="sw" style="background:${provColor(p)}"></span>
+       <span class="lg-name">${esc(p)}</span>
+       <span class="lg-val">${n}</span>
+     </div>`).join('');
+
+  const key = JSON.stringify([top.map(m => [m.id, m.usage.total]), parts.map(p => p[1]), entries]);
+  if (key === sideKey) return;
+  sideKey = key;
+  document.getElementById('leaders').innerHTML = leaders;
+  document.getElementById('mix').innerHTML = mix;
+  document.getElementById('mixLegend').innerHTML = mixLegend;
+  document.getElementById('donut').style.background = `conic-gradient(${stops || 'var(--amber) 0deg 360deg'})`;
+  document.getElementById('donutTotal').textContent = total;
+  document.getElementById('provLegend').innerHTML = provLegend;
+}
+
+/* ── state / table ────────────────────────────────────────── */
+let maxCtx = 1, minCtx = 1, logSpan = 1, maxUsage = 1;
+function recalcScale(){
+  let max = 0, min = Infinity, used = 0;
+  for (const m of models){
+    if (m.context > max) max = m.context;
+    if (m.context > 0 && m.context < min) min = m.context;
+    if ((m.usage?.total || 0) > used) used = m.usage.total;
+  }
+  maxCtx = max || 1;
+  minCtx = min === Infinity ? 1 : min;
+  logSpan = Math.log10(maxCtx) - Math.log10(minCtx) || 1;
+  maxUsage = used || 1;
+}
+const barWidth = n => n ? Math.max(5, 5 + 95 * (Math.log10(n) - Math.log10(minCtx)) / logSpan) : 0;
+
+function prepare(list){
+  for (const m of list){
+    m.searchText = [m.name, m.id, m.provider, m.status, ...m.input].join(' ').toLowerCase();
+  }
+}
+
+function stamp(){
+  document.getElementById('version').textContent = (data.version || '—').replace(/^opencode\s*/i,'');
+  document.getElementById('generated').textContent = (data.generated || '').replace('T',' ').replace('+00:00',' UTC');
+  document.getElementById('directory').textContent = data.directory || 'default';
+}
+
+let activeProvider = 'all';
+const chips = document.getElementById('providers');
+let providerKey = '';
+function buildChips(){
+  const providers = [...new Set(models.map(m => m.provider))];
+  if (!providers.includes(activeProvider)) activeProvider = 'all';
+  const key = activeProvider + '|' + providers.join('|');
+  if (key === providerKey) return;
+  providerKey = key;
+  chips.innerHTML = '';
+  ['all', ...providers].forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (p === activeProvider ? ' on' : '');
+    b.textContent = p === 'all' ? 'All' : p;
+    b.onclick = () => { activeProvider = p; [...chips.children].forEach(c => c.classList.toggle('on', c === b)); render(); };
+    chips.appendChild(b);
+  });
+}
+
+const searchEl = document.getElementById('search'), sortEl = document.getElementById('sort');
+let searchTimer;
+searchEl.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(render, 150); };
+sortEl.onchange = render;
+
+const tbody = document.getElementById('rows');
+tbody.addEventListener('click', async e => {
+  const b = e.target.closest('.copy');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.id); b.textContent='✓'; setTimeout(()=>b.textContent='⧉',1000); }
+  catch(err){ b.textContent='⚠'; }
+});
+
+function render(){
+  const q = searchEl.value.trim().toLowerCase();
+  const sort = sortEl.value;
+  let list = models.filter(m =>
+    (activeProvider === 'all' || m.provider === activeProvider) &&
+    (!q || (m.searchText || '').includes(q))
+  );
+  const cmp = {
+    'context-desc': (a,b) => b.context - a.context,
+    'context-asc': (a,b) => a.context - b.context,
+    'output-desc': (a,b) => b.output - a.output,
+    'name-asc': (a,b) => a.name.localeCompare(b.name),
+    'provider': (a,b) => a.provider.localeCompare(b.provider) || b.context - a.context,
+    'cost': (a,b) => a.costIn - b.costIn || b.context - a.context,
+    'usage-desc': (a,b) => (b.usage?.total || 0) - (a.usage?.total || 0),
+  }[sort] || ((a,b) => b.context - a.context);
+  list.sort(cmp);
+  document.getElementById('count').textContent = `${list.length} of ${models.length} models`;
+  document.getElementById('footerCount').textContent = `${list.length} shown`;
+  if (!list.length){
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No models match this filter.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(m => {
+    const us = m.usage || {};
+    const used = us.total || 0;
+    const color = provColor(m.provider);
+    const cost = !m.available ? '<span class="dash">—</span>'
+      : (m.costIn === 0 && m.costOut === 0) ? '<span class="pill free">Free</span>'
+      : `<span class="cost">$${m.costIn} / $${m.costOut}</span>`;
+    const caps = [m.tools ? 'tools' : '', m.reasoning ? 'reasoning' : '', ...m.input].filter(Boolean);
+    const tags = caps.length ? `<div class="tags">${caps.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>` : '<span class="dash">—</span>';
+    const variants = m.variants.length ? `<span class="mini">${m.variants.length} var</span>` : '';
+
+    const usageCell = used ? `
+      <div class="stat">${fmt(used)}</div>
+      <div class="bar usage" title="${fmt(used)} tokens used"><i style="width:${pct(used, maxUsage)}%"></i></div>
+      <div class="hint">${us.sessions} session${us.sessions === 1 ? '' : 's'}${us.cacheRead ? ' · ' + compact(us.cacheRead) + ' cached' : ''}${us.cost ? ' · $' + us.cost.toFixed(4) : ''}</div>`
+      : '<span class="dash">—</span>';
+
+    return `<tr class="${m.available ? '' : 'unavailable'}">
+      <td>
+        <div class="model">
+          <div class="avatar" style="--pc:${color}">${esc(initials(m.name))}</div>
+          <div class="model-body">
+            <div class="model-name">${esc(m.name)} <button class="copy" title="Copy model ID" data-id="${esc(m.id)}">⧉</button>${variants}</div>
+            <div class="model-id"><span class="prov-dot" style="background:${color}"></span>${esc(m.id)}</div>
+          </div>
+        </div>
+      </td>
+      <td class="cell-num">
+        <div class="stat">${m.available ? fmt(m.context) : '—'}</div>
+        <div class="bar" title="${m.available ? fmt(m.context) + ' tokens (log scale)' : 'not available'}"><i style="width:${m.available ? barWidth(m.context).toFixed(1) : 0}%"></i></div>
+      </td>
+      <td class="cell-num"><div class="stat">${m.available ? fmt(m.output) : '—'}</div><div class="hint">${m.available ? compact(m.output) : ''}</div></td>
+      <td>${usageCell}</td>
+      <td><span class="pill ${esc(m.status)}">${esc(m.status)}</span></td>
+      <td>${cost}</td>
+      <td>${tags}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── live sync ────────────────────────────────────────────── */
+let etag = null;
+function modelSignature(d){
+  const u = d.usage || {};
+  return d.version + '|' + d.directory + '|' + (d.availableTokens || 0) + '|' +
+    (d.sessionCount || 0) + '|' + (d.usedModels || 0) + '|' +
+    [u.total, u.cacheRead, u.input, u.output].join(':') + '|' +
+    d.models.map(m => {
+      const mu = m.usage || {};
+      return [m.id, m.context, m.output, m.status, m.available ? 1 : 0, m.enabled ? 1 : 0,
+        m.costIn, m.costOut, m.tools ? 1 : 0, m.reasoning ? 1 : 0, m.input.join('+'),
+        mu.total, mu.sessions, mu.cacheRead, mu.cost].join(':');
+    }).join(',');
+}
+let lastSig = modelSignature(data);
+
+function markSynced(){
+  document.getElementById('syncState').className = 'status-pill';
+  document.getElementById('syncText').textContent = 'Live · synced ' + new Date().toLocaleTimeString();
+}
+function markOffline(){
+  document.getElementById('syncState').className = 'status-pill bad';
+  document.getElementById('syncText').textContent = 'Offline · cached data';
+}
+
+async function sync(){
+  try{
+    const res = await fetch('/api/models', {
+      cache:'no-store',
+      headers: etag ? {'If-None-Match': etag} : {},
+    });
+    if (res.status === 304){ markSynced(); return; }
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    etag = res.headers.get('ETag') || etag;
+    const fresh = await res.json();
+    if(!Array.isArray(fresh.models)) throw new Error('bad payload');
+    const sig = modelSignature(fresh);
+    if (sig === lastSig){ data.generated = fresh.generated; stamp(); markSynced(); return; }
+    lastSig = sig;
+    data = fresh;
+    models = fresh.models;
+    prepare(models);
+    recalcScale();
+    stamp();
+    buildCluster();
+    buildSide();
+    buildJobs();
+    buildChips();
+    render();
+    markSynced();
+  }catch(e){
+    markOffline();
+  }
+}
+
+prepare(models);
+recalcScale();
+stamp();
+buildCluster();
+buildSide();
+buildJobs();
+buildChips();
+render();
+if(/^https?:$/.test(location.protocol)){
+  sync();
+  setInterval(sync, SYNC_MS);
+}
+</script>
+</body>
+</html>

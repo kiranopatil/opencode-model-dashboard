@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-# Regenerate the dashboard from the running OpenCode service.
+# One-shot rebuild. Windows users: use refresh.bat (or `python build.py`).
 cd "$(dirname "$0")" || exit 1
-python3 build.py
+exec python3 run.py refresh

@@ -20,7 +20,7 @@ def load_models():
     for name in ("snapshot.json", "models.raw.json"):
         path = HERE / name
         if path.exists():
-            data = json.loads(path.read_text())
+            data = json.loads(path.read_text(encoding="utf-8"))
             if "models" in data:
                 return data["models"], name
             # raw /api/model payload
@@ -286,19 +286,23 @@ http://127.0.0.1:8765/       # on this machine</code></pre>
 
   <h3>Auto-sync</h3>
   <ul>
-    <li>Server re-queries <code>opencode api get /api/model</code> every <b>120 seconds</b>.</li>
-    <li>The browser polls <code>/api/models</code> every 2 minutes and updates in place; filters stay intact.</li>
-    <li>Raw response: <code>models.raw.json</code> · snapshot: <code>snapshot.json</code> · page: <code>dashboard.html</code></li>
-    <li>Logs <code>/tmp/opencode/dashboard.log</code> · PID <code>/tmp/opencode/dashboard.pid</code></li>
+    <li>Server re-queries <code>opencode api get /api/model</code> and <code>/api/session</code> every <b>300 seconds</b>.</li>
+    <li>The browser polls <code>/api/models</code> every 5 minutes and updates in place; filters stay intact.</li>
+    <li>Raw responses: <code>models.raw.json</code>, <code>sessions.raw.json</code> · snapshot: <code>snapshot.json</code> · page: <code>dashboard.html</code></li>
+    <li>Logs/PID live in the OS temp dir under <code>opencode-dashboard/</code>.</li>
   </ul>
 
   <h3>Manage it</h3>
   <pre><code>cd ~/opencode-model-dashboard
-./serve.sh start     # start detached
+./serve.sh start     # start detached (Linux/macOS/Debian)
 ./serve.sh status    # PID + health
 ./serve.sh restart
 ./serve.sh stop
-./refresh.sh         # one-shot data refresh</code></pre>
+./refresh.sh         # one-shot data refresh
+
+serve.bat start      # Windows equivalent
+refresh.bat</code></pre>
+  <p class="muted">Python 3.8+ only; no third-party packages. Requires the <code>opencode</code> CLI on <code>PATH</code> and its local service running.</p>
 
   <h3>Endpoints</h3>
   <table>
@@ -389,9 +393,12 @@ def main():
 
     version = "v2"
     try:
-        version = subprocess.run(
+        raw_version = subprocess.run(
             ["opencode", "--version"], capture_output=True, text=True, check=True, timeout=15
-        ).stdout.strip().removeprefix("opencode ")
+        ).stdout.strip()
+        if raw_version.startswith("opencode "):
+            raw_version = raw_version[len("opencode "):]
+        version = raw_version
     except subprocess.SubprocessError:
         pass
 
@@ -409,7 +416,7 @@ def main():
     doc = TEMPLATE
     for key, value in replacements.items():
         doc = doc.replace(key, value)
-    HTML_OUT.write_text(doc)
+    HTML_OUT.write_text(doc, encoding="utf-8")
 
     chromium = None
     for candidate in ("chromium", "chromium-browser", "google-chrome"):

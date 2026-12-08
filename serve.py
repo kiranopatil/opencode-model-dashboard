@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Serve the OpenCode model dashboard locally and refresh its data every 2 minutes.
+"""Serve the OpenCode model/usage dashboard and refresh its data every 5 minutes.
 
 Endpoints:
   /            dashboard HTML with the latest embedded snapshot
-  /api/models  normalized snapshot JSON (the page polls this every 2 minutes)
-  /health      {ok, generated, models}
+  /api/models  normalized snapshot JSON (the page polls this every 5 minutes)
+  /health      {ok, generated, models, usage, availableTokens}
 """
 
 import argparse
@@ -18,7 +18,7 @@ import build
 
 HERE = Path(__file__).resolve().parent
 SNAPSHOT = HERE / "snapshot.json"
-SYNC_SECONDS = 120
+SYNC_SECONDS = 300
 
 _lock = threading.Lock()
 _state = {"html": None, "snapshot": None, "signature": None, "etag": None}
@@ -26,20 +26,21 @@ _state = {"html": None, "snapshot": None, "signature": None, "etag": None}
 
 def refresh():
     """Fetch from OpenCode, regenerate HTML, and atomically swap the served state."""
-    info = build.normalize(build.fetch_models())
+    info = build.normalize(build.fetch_models(), build.fetch_sessions())
     signature = build.content_signature(info)
     etag = '"%s"' % signature[:16]
     html = build.render_html(info)
     with _lock:
         changed = signature != _state["signature"]
     if changed:
-        SNAPSHOT.write_text(json.dumps(info, indent=2) + "\n")
+        SNAPSHOT.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     with _lock:
         _state["html"] = html
         _state["snapshot"] = info
         _state["signature"] = signature
         _state["etag"] = etag
-    print(f"[{info['generated']}] synced {len(info['models'])} models"
+    print(f"[{info['generated']}] synced {len(info['models'])} models, "
+          f"{info['usage']['total']:,} tokens used"
           + ("" if changed else " (unchanged)"), flush=True)
     return info
 
@@ -51,7 +52,7 @@ def load_or_refresh():
         print(f"Startup refresh failed ({exc}); trying cached data", flush=True)
         if not SNAPSHOT.exists():
             raise
-        info = json.loads(SNAPSHOT.read_text())
+        info = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
         signature = build.content_signature(info)
         with _lock:
             _state["html"] = build.render_html(info)
@@ -96,7 +97,14 @@ class Handler(BaseHTTPRequestHandler):
                 info = _state["snapshot"]
                 etag = _state["etag"]
             body = json.dumps(
-                {"ok": True, "generated": info["generated"], "models": len(info["models"]), "etag": etag}
+                {
+                    "ok": True,
+                    "generated": info["generated"],
+                    "models": len(info["models"]),
+                    "availableTokens": info.get("availableTokens", 0),
+                    "usage": info.get("usage", {}),
+                    "etag": etag,
+                }
             ).encode("utf-8")
             self._send(200, body, "application/json; charset=utf-8")
         else:
@@ -118,7 +126,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--host", default="0.0.0.0", help="bind address (default: all interfaces, for LAN access)")
     ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--interval", type=int, default=SYNC_SECONDS, help="sync seconds (default 120)")
+    ap.add_argument("--interval", type=int, default=SYNC_SECONDS, help="sync seconds (default 300)")
     args = ap.parse_args()
 
     load_or_refresh()
