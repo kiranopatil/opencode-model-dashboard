@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template.html"
 DASHBOARD = ROOT / "dashboard.html"
+GUIDE = ROOT / "opencode-raspberry-pi-guide.html"
+GUIDE_PDF = ROOT / "opencode-raspberry-pi-guide.pdf"
 GITIGNORE = ROOT / ".gitignore"
 
 REQUIRED_IDS = [
@@ -117,6 +119,27 @@ def check_dashboard():
         fail("getElementById targets not found: " + ", ".join(unresolved))
 
 
+def check_guide():
+    if not GUIDE.exists():
+        fail("opencode-raspberry-pi-guide.html is missing")
+        return
+    text = GUIDE.read_text(encoding="utf-8")
+    for snippet in (
+        "Best model for the job",
+        "The cockpit at a glance",
+        "docs/dashboard-cockpit-hero.png",
+        "docs/CUSTOMIZATION.md",
+    ):
+        if snippet not in text:
+            fail(f"guide HTML is missing {snippet!r}")
+    if "9 / 9" not in text:
+        fail("guide HTML does not show the 9-page footer")
+    if not GUIDE_PDF.exists():
+        fail("opencode-raspberry-pi-guide.pdf is missing (run python3 make_pdf.py)")
+    elif GUIDE_PDF.stat().st_size < 50_000:
+        fail("opencode-raspberry-pi-guide.pdf looks empty")
+
+
 def check_gitignore():
     if not GITIGNORE.exists():
         fail(".gitignore is missing")
@@ -144,6 +167,7 @@ def check_not_tracked():
 def main():
     check_template()
     check_dashboard()
+    check_guide()
     check_gitignore()
     check_not_tracked()
     if errors:

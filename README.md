@@ -288,9 +288,11 @@ not `dashboard.html` (the latter is generated). See [CONTRIBUTING.md](CONTRIBUTI
 
 ## PDF guide
 
-`opencode-raspberry-pi-guide.pdf` covers Raspberry Pi installation, providers,
-model selection, daily commands, and this dashboard. The editable source is
-`opencode-raspberry-pi-guide.html`; regenerate with:
+`opencode-raspberry-pi-guide.pdf` is a 9-page field guide covering Raspberry Pi
+installation, providers, model selection, daily commands, the cockpit dashboard,
+the best-model-for-the-job picks, per-model token usage, and links to the
+dashboard docs. The editable source is `opencode-raspberry-pi-guide.html`;
+regenerate with:
 
 ```sh
 python3 make_pdf.py

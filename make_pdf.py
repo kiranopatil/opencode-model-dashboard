@@ -7,6 +7,8 @@ file, then prints it to PDF with headless Chromium.
 
 import html
 import json
+import math
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,18 +18,20 @@ HTML_OUT = HERE / "opencode-raspberry-pi-guide.html"
 PDF_OUT = HERE / "opencode-raspberry-pi-guide.pdf"
 
 
-def load_models():
+def load_data():
+    """Return (models, source, snapshot) from snapshot.json or models.raw.json."""
     for name in ("snapshot.json", "models.raw.json"):
         path = HERE / name
         if path.exists():
             data = json.loads(path.read_text(encoding="utf-8"))
             if "models" in data:
-                return data["models"], name
+                return data["models"], name, data
             # raw /api/model payload
             out = []
             for m in data.get("data", []):
                 lim = m.get("limit") or {}
                 cost = (m.get("cost") or [{}])[0]
+                modalities = m.get("modalities") or {}
                 out.append({
                     "id": f"{m.get('providerID')}/{m.get('modelID')}",
                     "provider": m.get("providerID", "?"),
@@ -35,10 +39,16 @@ def load_models():
                     "context": lim.get("context") or 0,
                     "output": lim.get("output") or 0,
                     "status": m.get("status", "active"),
+                    "available": True,
+                    "input": modalities.get("input") or ["text"],
+                    "tools": bool(m.get("toolCall")),
+                    "reasoning": bool(m.get("reasoning")),
+                    "released": m.get("release_date") or 0,
                     "costIn": cost.get("input", 0) or 0,
                     "costOut": cost.get("output", 0) or 0,
+                    "usage": {},
                 })
-            return out, name
+            return out, name, {}
     raise SystemExit("No snapshot.json or models.raw.json found; run refresh.sh first")
 
 
@@ -113,13 +123,14 @@ tr:nth-child(even) td { background:#fafbfe; }
 <section class="page cover">
   <div class="kicker">Field guide · OpenCode v2</div>
   <h1>OpenCode on<br>Raspberry Pi</h1>
-  <div class="sub">Installation, available AI models, and everyday use</div>
+  <div class="sub">Installation, models, cockpit dashboard, and job guide</div>
   <div>
     <span class="pill">64-bit Raspberry Pi OS (aarch64)</span>
     <span class="pill">CLI · TUI · Local models</span>
-    <span class="pill">Live model dashboard</span>
+    <span class="pill">Speedometer dashboard</span>
+    <span class="pill">Best model for the job</span>
   </div>
-  <div class="big">From zero to a working AI coding agent on a Pi — plus the exact models and token limits available in this workspace.</div>
+  <div class="big">From zero to a working AI coding agent on a Pi — plus the exact models, token limits, live usage, and best-fit model for each kind of work.</div>
   <div class="foot">
     Prepared __DATE__ · OpenCode __VERSION__<br>
     Sources: opencode.ai/docs (V2) and the live OpenCode API on this machine.<br>
@@ -258,38 +269,84 @@ OPENCODE_LOG_LEVEL=DEBUG opencode</code></pre>
 <section class="page">
   <div class="kicker">Part 4</div>
   <h2>Available AI models (this machine)</h2>
-  <p class="muted">Live from <code>opencode api get /api/model</code>. Token counts are per-request capacity: <b>context</b> = prompt + history window; <b>max output</b> = largest reply.</p>
+  <p class="muted">Live from <code>opencode api get /api/model</code> and <code>/api/session</code>. Token counts are per-request capacity: <b>context</b> = prompt + history window; <b>max output</b> = largest reply. <b>Used</b> is lifetime input + output + reasoning across local sessions.</p>
   <div class="stats">
     <div class="stat"><div class="v">__TOTAL__</div><div class="k">Models</div></div>
     <div class="stat"><div class="v">__PROVIDERS__</div><div class="k">Providers</div></div>
     <div class="stat"><div class="v">__FREE__</div><div class="k">Free models</div></div>
     <div class="stat"><div class="v">__MAXCTX__</div><div class="k">Largest context</div></div>
+    <div class="stat"><div class="v">__USEDTOK__</div><div class="k">Tokens used</div></div>
+    <div class="stat"><div class="v">__SESSIONS__</div><div class="k">Sessions</div></div>
+    <div class="stat"><div class="v">__USEDMODELS__</div><div class="k">Models used</div></div>
+    <div class="stat"><div class="v">__CAPACITY__</div><div class="k">Total context</div></div>
   </div>
   <table>
-    <tr><th>Model ID</th><th>Provider</th><th class="num">Context</th><th class="num">Max out</th><th class="num">$/1M in / out</th><th>Status</th></tr>
+    <tr><th>Model ID</th><th>Provider</th><th class="num">Context</th><th class="num">Max out</th><th class="num">Used</th><th class="num">$/1M in / out</th><th>Status</th></tr>
     __ROWS__
   </table>
-  <div class="note warn">Free models are offered for a limited time and some providers may retain or use prompts for improvement — check the Console model page before sending confidential code. Billing quota is not exposed locally: <code>/api/experimental/usage/limits</code> returned no data because no Console workspace is signed in.</div>
+  <div class="note warn">Free models are offered for a limited time and some providers may retain or use prompts for improvement — check the Console model page before sending confidential code. Billing quota is not exposed locally: <code>/api/experimental/usage/limits</code> returned no data because no Console workspace is signed in. <b>Used</b> excludes cached prompt reads (__CACHE__ this workspace); those are tracked separately in the dashboard for cost visibility.</div>
   <div class="footer"><span>OpenCode on Raspberry Pi</span><span>5 / __PAGES__</span></div>
 </section>
 
-<!-- PAGE 6: DASHBOARD -->
+<!-- PAGE 6: JOB GUIDE -->
 <section class="page">
   <div class="kicker">Part 5</div>
+  <h2>Best model for the job</h2>
+  <p class="muted">Auto-ranked from the live catalog using tool support, context, output limits, input modalities, cost, status, and model family. The dashboard recalculates this on every sync; click a card there to filter the model table to that pick.</p>
+  <table>
+    <tr><th>Job</th><th>Best pick</th><th>Why it fits</th><th>Runner-up</th></tr>
+    __JOBS__
+  </table>
+  <div class="note">These are heuristics, not benchmark results. For code changes, long PDFs, or image-heavy work, start with the pick and compare the runner-up on a real task. Models marked <b>Free</b> have no input/output charge in this workspace.</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>How picks are made</h3>
+      <ul>
+        <li>Only currently available models are ranked.</li>
+        <li>Signals: tool support, context, output, input modalities, cost, status, and model family.</li>
+        <li>Ties go to the newest release. Results refresh with every sync.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Tune the ranking</h3>
+      <ul>
+        <li>In the live dashboard, click a job card to filter the table to that model.</li>
+        <li>Edit the <code>JOBS</code> array in <code>template.html</code>, then run <code>./refresh.sh</code>.</li>
+        <li>Full notes: <code>docs/CUSTOMIZATION.md</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>OpenCode on Raspberry Pi</span><span>6 / __PAGES__</span></div>
+</section>
+
+<!-- PAGE 7: DASHBOARD -->
+<section class="page">
+  <div class="kicker">Part 6</div>
   <h2>Live model dashboard</h2>
-  <p>A self-contained dashboard runs next to this guide. It shows every available model with its context and output token limits, cost, capabilities, and status.</p>
+  <p>A self-contained cockpit runs next to this guide. It shows every available model with its context and output limits, lifetime token usage, cost, capabilities, status, and a job-fit ranking.</p>
+
+  <h3>What it shows</h3>
+  <ul>
+    <li><b>Speedometer gauges</b> — token burn in the center, models online on the left, prompt-cache hit rate on the right.</li>
+    <li><b>Odometer strip</b> — total context capacity, sessions, used models, free models, and provider count.</li>
+    <li><b>Best model for the job</b> — ten cards covering coding, long documents, reasoning, vision, PDFs, video/audio, fast free chat, tool calling, safety, and Arabic/multilingual work. Click a card to filter the table.</li>
+    <li><b>Model table</b> — per-request context/output, lifetime usage, cached reads, cost, status, and capability tags.</li>
+    <li><b>Sidebar</b> — usage leaders, token mix (input/output/reasoning), and provider footprint.</li>
+  </ul>
 
   <h3>Open it</h3>
   <pre><code>http://192.168.0.8:8765/     # from another device on the LAN
 http://127.0.0.1:8765/       # on this machine</code></pre>
-  <p class="muted">Bound to <code>0.0.0.0:8765</code> — LAN only, no internet exposure (machine is behind NAT, no port-forward or tunnel).</p>
+  <p class="muted">Bound to <code>0.0.0.0:8765</code> — LAN only, no internet exposure (machine is behind NAT, no port-forward or tunnel). There is no authentication; use <code>--host 127.0.0.1</code> for local-only access.</p>
 
-  <h3>Auto-sync</h3>
+  <h3>Sync &amp; caching</h3>
   <ul>
-    <li>Server re-queries <code>opencode api get /api/model</code> and <code>/api/session</code> every <b>300 seconds</b>.</li>
+    <li>The server re-queries <code>opencode api get /api/model</code> and <code>/api/session</code> every <b>300 seconds</b>.</li>
     <li>The browser polls <code>/api/models</code> every 5 minutes and updates in place; filters stay intact.</li>
+    <li>Unchanged data returns <b>304 Not Modified</b>; <code>snapshot.json</code> is only rewritten when the data changes.</li>
     <li>Raw responses: <code>models.raw.json</code>, <code>sessions.raw.json</code> · snapshot: <code>snapshot.json</code> · page: <code>dashboard.html</code></li>
-    <li>Logs/PID live in the OS temp dir under <code>opencode-dashboard/</code>.</li>
+    <li>Logs and PID live in the OS temp dir under <code>opencode-dashboard/</code>.</li>
   </ul>
 
   <h3>Manage it</h3>
@@ -302,20 +359,50 @@ http://127.0.0.1:8765/       # on this machine</code></pre>
 
 serve.bat start      # Windows equivalent
 refresh.bat</code></pre>
-  <p class="muted">Python 3.8+ only; no third-party packages. Requires the <code>opencode</code> CLI on <code>PATH</code> and its local service running.</p>
+  <p class="muted">Runs on Linux, Debian/Ubuntu, macOS, and Windows with Python 3.8+; no third-party packages. Requires the <code>opencode</code> CLI on <code>PATH</code> and its local service running. Full docs: <b>github.com/kiranopatil/opencode-model-dashboard</b> (<code>docs/ARCHITECTURE.md</code>, <code>docs/API.md</code>, <code>docs/OPERATIONS.md</code>, <code>docs/CUSTOMIZATION.md</code>).</p>
 
   <h3>Endpoints</h3>
   <table>
     <tr><th>Path</th><th>Returns</th></tr>
     <tr><td><code>/</code></td><td>Dashboard HTML with embedded snapshot</td></tr>
-    <tr><td><code>/api/models</code></td><td>Normalized snapshot JSON</td></tr>
-    <tr><td><code>/health</code></td><td>ok, generated timestamp, model count</td></tr>
+    <tr><td><code>/api/models</code></td><td>Normalized snapshot JSON; supports ETag / 304</td></tr>
+    <tr><td><code>/health</code></td><td>ok, generated timestamp, model count, usage, capacity</td></tr>
   </table>
-  <div class="note">The bar column uses a logarithmic scale so 512-token and 1M-token models are both visible. Hover it for the exact number.</div>
-  <div class="footer"><span>OpenCode on Raspberry Pi</span><span>6 / __PAGES__</span></div>
+  <div class="note">The table bar uses a logarithmic scale so 512-token and 1M-token models are both visible. Lifetime usage is aggregated from local sessions; cached prompt reads are tracked separately from fresh input.</div>
+  <div class="footer"><span>OpenCode on Raspberry Pi</span><span>7 / __PAGES__</span></div>
 </section>
 
-<!-- PAGE 7: QUICK REF -->
+<!-- PAGE 8: DASHBOARD PREVIEW -->
+<section class="page">
+  <div class="kicker">Part 6 · preview</div>
+  <h2>The cockpit at a glance</h2>
+  <p class="muted">This is the live page: three speedometer gauges, an odometer strip, and job cards ranked from the current catalog. The table below the cards shows capacity, lifetime usage, cost, status, and capabilities.</p>
+  <img src="docs/dashboard-cockpit-hero.png" alt="Dashboard cockpit with speedometer gauges and job cards"
+       style="width:100%;border:1px solid #dfe5f1;border-radius:10px;margin:6px 0 4px">
+  <p class="muted" style="font-size:8px">Live screenshot from this machine. Colors, values, and picks update every 5 minutes.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Read the gauges</h3>
+      <ul>
+        <li><b>Models</b> — available out of all known models.</li>
+        <li><b>Token burn</b> — lifetime input + output + reasoning.</li>
+        <li><b>Prompt cache</b> — cached reads as a share of cached plus fresh input.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Read the cards</h3>
+      <ul>
+        <li><b>Best</b> marks the top-ranked model for that job.</li>
+        <li>Tags show context, tools, input modalities, and cost.</li>
+        <li><b>Next</b> lists the runners-up; click a card to filter the table.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>OpenCode on Raspberry Pi</span><span>8 / __PAGES__</span></div>
+</section>
+
+<!-- PAGE 9: QUICK REF -->
 <section class="page">
   <div class="kicker">Reference</div>
   <h2>Cheat sheet &amp; links</h2>
@@ -358,8 +445,19 @@ opencode stats --cost
     <tr><td>Config schema</td><td>https://opencode.ai/config.json</td></tr>
     <tr><td>Troubleshooting</td><td>https://opencode.ai/docs/troubleshooting/</td></tr>
   </table>
-  <div class="note">Config changes apply live — OpenCode watches the files. No restart is needed after editing them.</div>
-  <div class="footer"><span>OpenCode on Raspberry Pi</span><span>7 / __PAGES__</span></div>
+
+  <h3>Dashboard documentation</h3>
+  <table>
+    <tr><th>Topic</th><th>Where</th></tr>
+    <tr><td>Overview &amp; quick start</td><td>github.com/kiranopatil/opencode-model-dashboard</td></tr>
+    <tr><td>Architecture &amp; data flow</td><td><code>docs/ARCHITECTURE.md</code></td></tr>
+    <tr><td>HTTP API &amp; snapshot schema</td><td><code>docs/API.md</code></td></tr>
+    <tr><td>Install, ports, troubleshooting</td><td><code>docs/OPERATIONS.md</code></td></tr>
+    <tr><td>Theme, sync, job scoring</td><td><code>docs/CUSTOMIZATION.md</code></td></tr>
+    <tr><td>CI and local checks</td><td><code>docs/CI.md</code></td></tr>
+  </table>
+  <div class="note">Config changes apply live — OpenCode watches the files. No restart is needed after editing them. The dashboard itself is rebuilt with <code>./refresh.sh</code> after editing <code>template.html</code>.</div>
+  <div class="footer"><span>OpenCode on Raspberry Pi</span><span>9 / __PAGES__</span></div>
 </section>
 
 </body>
@@ -367,17 +465,151 @@ opencode stats --cost
 """
 
 
+def mid(m):
+    return re.sub(r"^[^/]+/", "", str(m["id"]))
+
+
+def params(m):
+    found = re.search(r"(\d+(?:\.\d+)?)b", mid(m), re.I)
+    return float(found.group(1)) if found else 0.0
+
+
+def has_input(m, kind):
+    return kind in (m.get("input") or [])
+
+
+def is_free(m):
+    return m["costIn"] == 0 and m["costOut"] == 0
+
+
+def why_tags(m, note):
+    bits = [note]
+    if m.get("context"):
+        bits.append(f"{compact(m['context'])} context")
+    if m.get("tools") and "tool" not in note.lower():
+        bits.append("tools")
+    mods = [
+        x for x in (m.get("input") or [])
+        if x != "text" and x.lower() not in note.lower()
+    ]
+    if mods:
+        bits.append("/".join(mods))
+    if is_free(m):
+        bits.append("free")
+    return ", ".join(bits[:4])
+
+
+# Mirrors the scoring in template.html. Keep the two in sync when tuning picks.
+JOB_DEFS = [
+    ("Coding &amp; agents", "tools, edits, agents", None,
+     lambda m: (32 if m.get("tools") else 0)
+     + min(30, math.log10(m["context"] + 1) * 5)
+     + min(18, math.log10(m["output"] + 1) * 4)
+     + (26 if re.search(r"deepseek|qwen|gpt-oss|coder|code", mid(m), re.I) else 0)
+     + min(6, params(m) / 20)
+     + (6 if m.get("status") == "active" else 0)
+     + (8 if is_free(m) else 0)),
+    ("Long documents", "large context", None,
+     lambda m: math.log10(m["context"] + 1) * 22
+     + math.log10(m["output"] + 1) * 4
+     + (4 if has_input(m, "pdf") else 0)
+     + (4 if m.get("status") == "active" else 0)),
+    ("Deep reasoning", "reasoning family", None,
+     lambda m: min(34, math.log10(m["context"] + 1) * 6)
+     + min(22, math.log10(m["output"] + 1) * 4)
+     + (28 if re.search(r"deepseek|qwen|gpt-oss", mid(m), re.I) else 0)
+     + min(8, params(m) / 20)
+     + (4 if re.search("deepseek", mid(m), re.I) else 0)
+     + (5 if m.get("status") == "active" else 0)),
+    ("Vision &amp; screenshots", "image input", lambda m: has_input(m, "image"),
+     lambda m: math.log10(m["context"] + 1) * 8
+     + math.log10(m["output"] + 1) * 3
+     + (30 if re.search(r"vl|vision", mid(m), re.I) else 0)
+     + (18 if re.search(r"mimo|qwen", mid(m), re.I) else 0)
+     + (12 if re.search(r"deepseek|hy4", mid(m), re.I) else 0)
+     + (4 if m.get("status") == "active" else 0)),
+    ("PDF extraction", "PDF input", lambda m: has_input(m, "pdf"),
+     lambda m: math.log10(m["context"] + 1) * 24
+     + math.log10(m["output"] + 1) * 3),
+    ("Video &amp; audio", "video/audio input",
+     lambda m: has_input(m, "video") or has_input(m, "audio"),
+     lambda m: math.log10(m["context"] + 1) * 20
+     + math.log10(m["output"] + 1) * 3
+     + (4 if m.get("status") == "active" else 0)),
+    ("Fast free chat", "low latency, zero cost", is_free,
+     lambda m: 20
+     + (40 if re.search(r"flash|lightning|hy4", mid(m), re.I) else 0)
+     + (8 if m.get("status") == "active" else 0)
+     + (4 if m.get("tools") else 0)
+     - min(12, math.log10(m["context"] + 1) * 3)),
+    ("Tool calling", "tool support", lambda m: m.get("tools"),
+     lambda m: 30
+     + min(26, math.log10(m["context"] + 1) * 5)
+     + min(16, math.log10(m["output"] + 1) * 4)
+     + (10 if re.search(r"deepseek|qwen|gpt-oss", mid(m), re.I) else 0)
+     + min(6, params(m) / 20)
+     + (6 if m.get("status") == "active" else 0)
+     + (3 if is_free(m) else 0)),
+    ("Safety guardrails", "prompt guard", lambda m: re.search("guard", mid(m), re.I),
+     lambda m: 100 - min(40, m["context"] / 50)
+     + (2 if "86m" in mid(m).lower() else 0)),
+    ("Arabic &amp; multilingual", "Arabic-centric", lambda m: re.search(r"allam|qwen|gpt-oss", mid(m), re.I),
+     lambda m: (60 if re.search("allam", mid(m), re.I) else 0)
+     + (30 if re.search("qwen", mid(m), re.I) else 0)
+     + math.log10(m["context"] + 1) * 4
+     + (5 if m.get("status") == "active" else 0)),
+]
+
+
+def job_rows(models):
+    out = []
+    for title, note, filt, score in JOB_DEFS:
+        pool = [m for m in models if not filt or filt(m)]
+        if not pool:
+            continue
+        ranked = sorted(pool, key=lambda m: (-score(m), -(m.get("released") or 0)))
+        top = ranked[0]
+        runner = ranked[1] if len(ranked) > 1 else None
+        out.append(
+            "<tr>"
+            f"<td><b>{title}</b></td>"
+            f"<td><b>{e(top['name'])}</b><br><small>{e(top['id'])}</small></td>"
+            f"<td>{e(why_tags(top, note))}</td>"
+            f"<td>{e(runner['name']) if runner else '—'}</td>"
+            "</tr>"
+        )
+    return "\n".join(out)
+
+
 def main():
-    models, source = load_models()
+    all_models, source, snapshot = load_data()
+    models = [m for m in all_models if m.get("available", True)]
     total = len(models)
     providers = len({m["provider"] for m in models})
-    free = sum(1 for m in models if m["costIn"] == 0 and m["costOut"] == 0)
+    free = sum(1 for m in models if is_free(m))
     max_ctx = compact(max((m["context"] for m in models), default=0))
+    usage = snapshot.get("usage") or {}
+    used_total = usage.get("total") or sum(
+        (m.get("usage") or {}).get("total", 0) for m in all_models
+    )
+    sessions = usage.get("sessions") or snapshot.get("sessionCount") or 0
+    used_models = snapshot.get("usedModels") or sum(
+        1 for m in all_models if (m.get("usage") or {}).get("total", 0)
+    )
+    capacity = snapshot.get("availableTokens") or sum(m["context"] for m in models)
+    cache = usage.get("cacheRead") or 0
 
     def cost_cell(m):
-        if m["costIn"] == 0 and m["costOut"] == 0:
+        if is_free(m):
             return '<span class="badge free">Free</span>'
         return f'${m["costIn"]} / ${m["costOut"]}'
+
+    def used_cell(m):
+        u = m.get("usage") or {}
+        total_used = u.get("total") or 0
+        if not total_used:
+            return '<span class="muted">—</span>'
+        return f'{compact(total_used)} <small>({u.get("sessions", 0)} sess)</small>'
 
     rows = "\n".join(
         "<tr>"
@@ -385,6 +617,7 @@ def main():
         f'<td><span class="badge {e(m["provider"].lower())}">{e(m["provider"])}</span></td>'
         f'<td class="num">{m["context"]:,} <small>({compact(m["context"])})</small></td>'
         f'<td class="num">{m["output"]:,}</td>'
+        f'<td class="num">{used_cell(m)}</td>'
         f'<td class="num">{cost_cell(m)}</td>'
         f'<td>{e(m.get("status", "active"))}</td>'
         "</tr>"
@@ -410,8 +643,14 @@ def main():
         "__PROVIDERS__": str(providers),
         "__FREE__": str(free),
         "__MAXCTX__": e(max_ctx),
+        "__USEDTOK__": e(compact(used_total)),
+        "__SESSIONS__": f"{sessions:,}",
+        "__USEDMODELS__": str(used_models),
+        "__CAPACITY__": e(compact(capacity)),
+        "__CACHE__": e(compact(cache)),
         "__ROWS__": rows,
-        "__PAGES__": "7",
+        "__JOBS__": job_rows(models),
+        "__PAGES__": "9",
     }
     doc = TEMPLATE
     for key, value in replacements.items():

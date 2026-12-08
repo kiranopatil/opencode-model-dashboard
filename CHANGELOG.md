@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Refreshed the PDF guide (now 9 pages) with the cockpit preview, a
+  best-model-for-the-job table, lifetime usage stats, cross-platform commands,
+  and links to the dashboard documentation.
+- Replaced the README screenshots with current cockpit captures and fixed the
+  model table so all columns fit beside the sidebar.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added
