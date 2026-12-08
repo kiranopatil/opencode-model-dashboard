@@ -4,10 +4,14 @@ A local-first cockpit for every AI model your machine can use through OpenCode:
 token capacity, real token usage, live gauges, and auto-ranked
 **"best model for the job"** recommendations.
 
-![Dashboard screenshot](docs/dashboard-desktop.png)
+![Dashboard cockpit: speedometer gauges, job recommendations, and the model table](docs/dashboard-cockpit.png)
 
-> Screenshots are from an earlier layout. The current cockpit/gauges build is best
-> viewed live — run it and open `http://127.0.0.1:8765/`.
+<details>
+<summary>Mobile view</summary>
+
+![Dashboard cockpit on a phone](docs/dashboard-cockpit-mobile.png)
+
+</details>
 
 ---
 

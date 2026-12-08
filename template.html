@@ -132,7 +132,14 @@
 
   /* ── table ── */
   .table-wrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;min-width:780px}
+  table{width:100%;border-collapse:collapse;min-width:780px;table-layout:fixed}
+  thead th:nth-child(1){width:27%}
+  thead th:nth-child(2){width:12%}
+  thead th:nth-child(3){width:10%}
+  thead th:nth-child(4){width:20%}
+  thead th:nth-child(5){width:9%}
+  thead th:nth-child(6){width:10%}
+  thead th:nth-child(7){width:12%}
   thead th{position:sticky;top:0;z-index:1;text-align:left;color:var(--faint);font-size:9.5px;font-weight:650;
            text-transform:uppercase;letter-spacing:.1em;padding:11px 15px;border-top:1px solid var(--line);
            border-bottom:1px solid var(--line);background:rgba(11,15,22,.95);white-space:nowrap}
@@ -144,13 +151,15 @@
   tbody tr.unavailable{opacity:.48}
   tbody tr.unavailable .avatar{filter:grayscale(1)}
 
-  .model{display:flex;align-items:center;gap:11px;min-width:215px}
+  .model{display:flex;align-items:center;gap:11px;min-width:0}
   .avatar{width:35px;height:35px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;
           font-size:12px;font-weight:700;background:var(--pc,var(--violet));
           box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 6px 18px -9px var(--pc,var(--violet))}
   .model-name{font-weight:640;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .model-body{min-width:0;overflow:hidden}
   .model-id{display:flex;align-items:center;gap:5px;margin-top:2px;
             font:10.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--faint)}
+  .model-id .idtext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .prov-dot{width:6px;height:6px;border-radius:50%;flex:none}
   .copy{border:none;background:none;color:var(--faint);cursor:pointer;padding:0 2px;font-size:11px;line-height:1;transition:color .15s}
   .copy:hover{color:var(--amber)}
@@ -758,7 +767,7 @@ function render(){
           <div class="avatar" style="--pc:${color}">${esc(initials(m.name))}</div>
           <div class="model-body">
             <div class="model-name">${esc(m.name)} <button class="copy" title="Copy model ID" data-id="${esc(m.id)}">⧉</button>${variants}</div>
-            <div class="model-id"><span class="prov-dot" style="background:${color}"></span>${esc(m.id)}</div>
+            <div class="model-id"><span class="prov-dot" style="background:${color}"></span><span class="idtext">${esc(m.id)}</span></div>
           </div>
         </div>
       </td>
