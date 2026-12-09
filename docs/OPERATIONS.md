@@ -37,17 +37,35 @@ There is no package to install and nothing to add to `PATH`.
 The OpenCode installer needs `curl` and `tar`. Install them, run the installer
 **as your normal user** (not with `sudo`), then reload your shell:
 
+Install the download tools:
+
 ```sh
 sudo dnf install -y curl tar
+```
+
+Install OpenCode (one command):
+
+```sh
 curl -fsSL https://opencode.ai/v2/install | bash
-exec $SHELL                  # or open a new terminal
+```
+
+Reload the shell so the new binary is on `PATH`:
+
+```sh
+exec $SHELL
+```
+
+Verify:
+
+```sh
 opencode --version
 opencode api get /api/model | head -c 200
 ```
 
-Use the command on one line. `curl -fsSL \` followed by a space, or a typo such
-as `bashopencode`, produces `URL rejected` or `command not found`; those are shell
-typos, not installer failures.
+Run each block separately. Do not paste the install command and
+`opencode --version` together — `bashopencode` is not a command. A stray
+backslash or space also produces `URL rejected`. These are shell typos, not
+installer failures.
 
 If the dashboard was started before OpenCode was installed, restart it in a shell
 that can now find `opencode`:

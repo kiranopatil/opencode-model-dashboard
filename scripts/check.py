@@ -129,6 +129,8 @@ def check_guide():
         "The cockpit at a glance",
         "docs/dashboard-cockpit-hero.png",
         "docs/CUSTOMIZATION.md",
+        "curl -fsSL https://opencode.ai/v2/install | bash</code></pre>",
+        "<pre><code>opencode --version</code></pre>",
     ):
         if snippet not in text:
             fail(f"guide HTML is missing {snippet!r}")

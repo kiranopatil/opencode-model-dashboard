@@ -46,7 +46,17 @@ Install and verify OpenCode first, then start the dashboard:
 
 ```sh
 curl -fsSL https://opencode.ai/v2/install | bash
-exec $SHELL              # reload PATH (or open a new terminal)
+```
+
+Then reload your shell so the new binary is on `PATH`:
+
+```sh
+exec $SHELL
+```
+
+Verify:
+
+```sh
 opencode --version
 ```
 

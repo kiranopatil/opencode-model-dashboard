@@ -206,10 +206,13 @@ tr:nth-child(even) td { background:#fafbfe; }
 cat /etc/os-release | head -3</code></pre>
 
   <h3><span class="step">1</span>Recommended: install script</h3>
-  <pre><code>curl -fsSL https://opencode.ai/v2/install | bash
-exec $SHELL          # reload PATH (or open a new terminal)
-opencode --version</code></pre>
-  <div class="note warn">Run the command on one line. A stray backslash or a typo such as <code>bashopencode</code> causes <code>URL rejected</code> or <code>command not found</code>. On AlmaLinux/RHEL/Fedora install <code>curl</code> and <code>tar</code> first (<code>sudo dnf install -y curl tar</code>) and run the installer as your normal user. If the dashboard is already running, restart it after installing OpenCode so the server picks up the new <code>PATH</code>.</div>
+  <p class="muted">Install OpenCode. This is one command, exactly as shown:</p>
+  <pre><code>curl -fsSL https://opencode.ai/v2/install | bash</code></pre>
+  <p class="muted">Reload your shell so the new binary is on <code>PATH</code>:</p>
+  <pre><code>exec $SHELL</code></pre>
+  <p class="muted">Verify the install:</p>
+  <pre><code>opencode --version</code></pre>
+  <div class="note warn">Run each block separately. Do not paste the install command and <code>opencode --version</code> together: the result <code>bashopencode</code> is not a command. A stray backslash or space also causes <code>URL rejected</code>. On AlmaLinux/RHEL/Fedora install <code>curl</code> and <code>tar</code> first (<code>sudo dnf install -y curl tar</code>) and run the installer as your normal user. If the dashboard is already running, restart it after installing OpenCode so the server picks up the new <code>PATH</code>.</div>
 
   <h3><span class="step">2</span>Other supported methods</h3>
   <table>
