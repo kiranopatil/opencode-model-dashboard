@@ -32,6 +32,39 @@ python3 -m py_compile build.py serve.py run.py make_pdf.py   # sanity
 
 There is no package to install and nothing to add to `PATH`.
 
+### AlmaLinux / RHEL / Fedora
+
+The OpenCode installer needs `curl` and `tar`. Install them, run the installer
+**as your normal user** (not with `sudo`), then reload your shell:
+
+```sh
+sudo dnf install -y curl tar
+curl -fsSL https://opencode.ai/v2/install | bash
+exec $SHELL                  # or open a new terminal
+opencode --version
+opencode api get /api/model | head -c 200
+```
+
+Use the command on one line. `curl -fsSL \` followed by a space, or a typo such
+as `bashopencode`, produces `URL rejected` or `command not found`; those are shell
+typos, not installer failures.
+
+If the dashboard was started before OpenCode was installed, restart it in a shell
+that can now find `opencode`:
+
+```sh
+cd ~/opencode-model-dashboard
+./serve.sh restart
+./serve.sh status
+```
+
+To reach it from another machine on the LAN, open the port:
+
+```sh
+sudo firewall-cmd --add-port=8765/tcp --permanent
+sudo firewall-cmd --reload
+```
+
 ## Run
 
 ### Background (normal use)

@@ -42,6 +42,21 @@ Requirements on the host:
 
 No `pip install` is required.
 
+Install and verify OpenCode first, then start the dashboard:
+
+```sh
+curl -fsSL https://opencode.ai/v2/install | bash
+exec $SHELL              # reload PATH (or open a new terminal)
+opencode --version
+```
+
+If you install or upgrade OpenCode while the dashboard is already running,
+restart it so the server picks up the new CLI on `PATH`:
+
+```sh
+./serve.sh restart
+```
+
 ### Linux / macOS / Debian
 
 ```sh

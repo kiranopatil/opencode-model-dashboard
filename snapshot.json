@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T08:33:51+00:00",
+  "generated": "2026-12-08T08:48:53+00:00",
   "version": "opencode v2.4.2",
   "directory": "/home/admin",
   "models": [
@@ -426,15 +426,15 @@
       "cacheRead": 0,
       "released": 1792195200000,
       "usage": {
-        "input": 1532519,
-        "output": 394109,
-        "reasoning": 391173,
-        "cacheRead": 88408192,
+        "input": 1534474,
+        "output": 395159,
+        "reasoning": 392382,
+        "cacheRead": 88975488,
         "cacheWrite": 0,
         "cost": 0.003274,
         "sessions": 7,
-        "lastUsed": 1796718830634,
-        "total": 2317801
+        "lastUsed": 1796719586218,
+        "total": 2322015
       }
     },
     {
@@ -771,15 +771,15 @@
     }
   ],
   "usage": {
-    "input": 3655379,
-    "output": 687691,
-    "reasoning": 682386,
-    "cacheRead": 145314432,
+    "input": 3657334,
+    "output": 688741,
+    "reasoning": 683595,
+    "cacheRead": 145881728,
     "cacheWrite": 0,
     "cost": 0.013443,
     "sessions": 26,
-    "lastUsed": 1796718830634,
-    "total": 5025456
+    "lastUsed": 1796719586218,
+    "total": 5029670
   },
   "availableTokens": 11353024,
   "sessionCount": 26,

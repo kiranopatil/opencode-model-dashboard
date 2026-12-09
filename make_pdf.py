@@ -207,7 +207,9 @@ cat /etc/os-release | head -3</code></pre>
 
   <h3><span class="step">1</span>Recommended: install script</h3>
   <pre><code>curl -fsSL https://opencode.ai/v2/install | bash
+exec $SHELL          # reload PATH (or open a new terminal)
 opencode --version</code></pre>
+  <div class="note warn">Run the command on one line. A stray backslash or a typo such as <code>bashopencode</code> causes <code>URL rejected</code> or <code>command not found</code>. On AlmaLinux/RHEL/Fedora install <code>curl</code> and <code>tar</code> first (<code>sudo dnf install -y curl tar</code>) and run the installer as your normal user. If the dashboard is already running, restart it after installing OpenCode so the server picks up the new <code>PATH</code>.</div>
 
   <h3><span class="step">2</span>Other supported methods</h3>
   <table>

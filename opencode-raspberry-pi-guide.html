@@ -65,7 +65,7 @@ tr:nth-child(even) td { background:#fafbfe; }
   </div>
   <div class="big">From zero to a working AI coding agent on a Pi — plus the exact models, token limits, live usage, and best-fit model for each kind of work.</div>
   <div class="foot">
-    Prepared 2026-12-08 · OpenCode v2.4.2<br>
+    Prepared 2026-12-09 · OpenCode v2.4.2<br>
     Sources: opencode.ai/docs (V2) and the live OpenCode API on this machine.<br>
     Model list: snapshot.json · 19 models · 2 providers.
   </div>
@@ -81,7 +81,9 @@ cat /etc/os-release | head -3</code></pre>
 
   <h3><span class="step">1</span>Recommended: install script</h3>
   <pre><code>curl -fsSL https://opencode.ai/v2/install | bash
+exec $SHELL          # reload PATH (or open a new terminal)
 opencode --version</code></pre>
+  <div class="note warn">Run the command on one line. A stray backslash or a typo such as <code>bashopencode</code> causes <code>URL rejected</code> or <code>command not found</code>. On AlmaLinux/RHEL/Fedora install <code>curl</code> and <code>tar</code> first (<code>sudo dnf install -y curl tar</code>) and run the installer as your normal user. If the dashboard is already running, restart it after installing OpenCode so the server picks up the new <code>PATH</code>.</div>
 
   <h3><span class="step">2</span>Other supported methods</h3>
   <table>
@@ -235,7 +237,7 @@ OPENCODE_LOG_LEVEL=DEBUG opencode</code></pre>
 <tr><td><code>opencode/deepseek-v4.1-flash-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">200,000 <small>(200K)</small></td><td class="num">32,000</td><td class="num">2.3M <small>(7 sess)</small></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/mimo-v2.6-flash-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">200,000 <small>(200K)</small></td><td class="num">32,000</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
   </table>
-  <div class="note warn">Free models are offered for a limited time and some providers may retain or use prompts for improvement — check the Console model page before sending confidential code. Billing quota is not exposed locally: <code>/api/experimental/usage/limits</code> returned no data because no Console workspace is signed in. <b>Used</b> excludes cached prompt reads (142.4M this workspace); those are tracked separately in the dashboard for cost visibility.</div>
+  <div class="note warn">Free models are offered for a limited time and some providers may retain or use prompts for improvement — check the Console model page before sending confidential code. Billing quota is not exposed locally: <code>/api/experimental/usage/limits</code> returned no data because no Console workspace is signed in. <b>Used</b> excludes cached prompt reads (145.9M this workspace); those are tracked separately in the dashboard for cost visibility.</div>
   <div class="footer"><span>OpenCode on Raspberry Pi</span><span>5 / 9</span></div>
 </section>
 
