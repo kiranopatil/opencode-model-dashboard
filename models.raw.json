@@ -909,67 +909,6 @@
       }
     },
     {
-      "id": "openai/gpt-oss-20b",
-      "modelID": "openai/gpt-oss-20b",
-      "providerID": "groq",
-      "type": "chat",
-      "family": "gpt-oss",
-      "name": "GPT OSS 20B",
-      "package": "@opencode/ai/providers/groq",
-      "settings": {
-        "baseURL": "https://api.groq.com/openai/v1"
-      },
-      "capabilities": {
-        "tools": true,
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "temperature": true
-      },
-      "variants": [
-        {
-          "id": "low",
-          "settings": {
-            "reasoningEffort": "low"
-          }
-        },
-        {
-          "id": "medium",
-          "settings": {
-            "reasoningEffort": "medium"
-          }
-        },
-        {
-          "id": "high",
-          "settings": {
-            "reasoningEffort": "high"
-          }
-        }
-      ],
-      "time": {
-        "released": 1754352000000
-      },
-      "cost": [
-        {
-          "input": 0.17,
-          "output": 0.36,
-          "cache": {
-            "read": 0.09,
-            "write": 0
-          }
-        }
-      ],
-      "status": "active",
-      "enabled": true,
-      "limit": {
-        "context": 131072,
-        "output": 65536
-      }
-    },
-    {
       "id": "openai/gpt-oss-120b",
       "modelID": "openai/gpt-oss-120b",
       "providerID": "groq",
@@ -1031,45 +970,64 @@
       }
     },
     {
-      "id": "meta-llama/llama-prompt-guard-2-22m",
-      "modelID": "meta-llama/llama-prompt-guard-2-22m",
+      "id": "openai/gpt-oss-20b",
+      "modelID": "openai/gpt-oss-20b",
       "providerID": "groq",
       "type": "chat",
-      "family": "llama-prompt-guard",
-      "name": "Llama Prompt Guard 2 22M",
+      "family": "gpt-oss",
+      "name": "GPT OSS 20B",
       "package": "@opencode/ai/providers/groq",
       "settings": {
         "baseURL": "https://api.groq.com/openai/v1"
       },
       "capabilities": {
-        "tools": false,
+        "tools": true,
         "input": [
           "text"
         ],
         "output": [
           "text"
         ],
-        "temperature": false
+        "temperature": true
       },
-      "variants": [],
+      "variants": [
+        {
+          "id": "low",
+          "settings": {
+            "reasoningEffort": "low"
+          }
+        },
+        {
+          "id": "medium",
+          "settings": {
+            "reasoningEffort": "medium"
+          }
+        },
+        {
+          "id": "high",
+          "settings": {
+            "reasoningEffort": "high"
+          }
+        }
+      ],
       "time": {
-        "released": 1745884800000
+        "released": 1754352000000
       },
       "cost": [
         {
-          "input": 0.03,
-          "output": 0.03,
+          "input": 0.17,
+          "output": 0.36,
           "cache": {
-            "read": 0,
+            "read": 0.09,
             "write": 0
           }
         }
       ],
-      "status": "beta",
+      "status": "active",
       "enabled": true,
       "limit": {
-        "context": 512,
-        "output": 512
+        "context": 131072,
+        "output": 65536
       }
     },
     {
@@ -1101,6 +1059,48 @@
         {
           "input": 0.04,
           "output": 0.04,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "status": "beta",
+      "enabled": true,
+      "limit": {
+        "context": 512,
+        "output": 512
+      }
+    },
+    {
+      "id": "meta-llama/llama-prompt-guard-2-22m",
+      "modelID": "meta-llama/llama-prompt-guard-2-22m",
+      "providerID": "groq",
+      "type": "chat",
+      "family": "llama-prompt-guard",
+      "name": "Llama Prompt Guard 2 22M",
+      "package": "@opencode/ai/providers/groq",
+      "settings": {
+        "baseURL": "https://api.groq.com/openai/v1"
+      },
+      "capabilities": {
+        "tools": false,
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ],
+        "temperature": false
+      },
+      "variants": [],
+      "time": {
+        "released": 1745884800000
+      },
+      "cost": [
+        {
+          "input": 0.03,
+          "output": 0.03,
           "cache": {
             "read": 0,
             "write": 0
