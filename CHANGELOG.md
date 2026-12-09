@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- "Built with" attribution chip in the dashboard header and footer naming the
+  AI model that built the cockpit. The label is set once via `BUILT_WITH` in
+  `build.py` and injected through the `__BUILT_WITH__` template placeholder.
 - `make guide` / `guide.bat` and cross-platform browser discovery for PDF guide
   generation (Chromium, Chrome, or Edge on Linux, macOS, and Windows).
 

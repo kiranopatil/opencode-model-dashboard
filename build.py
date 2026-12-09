@@ -20,6 +20,7 @@ RAW = HERE / "models.raw.json"
 RAW_SESSIONS = HERE / "sessions.raw.json"
 OUT = HERE / "dashboard.html"
 ENCODING = "utf-8"
+BUILT_WITH = "DeepSeek V4.1 Flash Free"
 
 
 def opencode_argv(*args):
@@ -244,7 +245,7 @@ def render_html(info):
         .replace("</", "<\\/")
         .replace("<!--", "<\\!--")
     )
-    return HTML.replace("__DATA__", safe_json)
+    return HTML.replace("__DATA__", safe_json).replace("__BUILT_WITH__", BUILT_WITH)
 
 
 def main():

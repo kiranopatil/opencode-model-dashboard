@@ -251,6 +251,16 @@
   .about code{font:10px ui-monospace,SFMono-Regular,Menlo,monospace;color:#b9c4d9;
               background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 
+
+  /* built-with attribution */
+  .build-chip{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:#cdc7ff;
+             background:linear-gradient(180deg,rgba(139,124,255,.16),rgba(139,124,255,.06));
+             border:1px solid rgba(139,124,255,.38);border-radius:999px;padding:4px 10px;
+             font-weight:500;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(139,124,255,.05)}
+  .build-chip b{color:#eae6ff;font-weight:650}
+  .build-chip .spark{width:11px;height:11px;flex:none;color:#a99bff}
+  .built-foot b{color:#cdc7ff;font-weight:600}
+
   footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--faint);
          font-size:10px;margin-top:16px}
   footer code{font:9.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9aa6c0}
@@ -260,6 +270,9 @@
     .odometer{grid-template-columns:repeat(3,1fr)}
     .gauge{max-width:46%}
     .gauge.big{max-width:58%}
+  }
+  @media(max-width:900px){
+    .topright .build-chip{display:none}
   }
   @media(max-width:720px){
     body{padding:18px 12px 48px}
@@ -293,6 +306,10 @@
     <div class="topright">
       <span class="meta-chip">ver <b id="version"></b></span>
       <span class="meta-chip">upd <b id="generated"></b></span>
+      <span class="build-chip" title="AI model used to build this dashboard">
+        <svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.7a4 4 0 0 0 2.4 2.4L22 12l-5.7 1.9a4 4 0 0 0-2.4 2.4L12 22l-1.9-5.7a4 4 0 0 0-2.4-2.4L2 12l5.7-1.9a4 4 0 0 0 2.4-2.4L12 2z"/></svg>
+        built with <b>__BUILT_WITH__</b>
+      </span>
       <span class="status-pill" id="syncState"><span class="dot"></span><span id="syncText">File mode</span></span>
     </div>
   </header>
@@ -386,6 +403,7 @@
   </div>
 
   <footer>
+    <span class="built-foot">Built with <b>__BUILT_WITH__</b></span>
     <span>Source: <code>opencode api get /api/model</code> + <code>/api/session</code> · workspace <code id="directory"></code></span>
     <span id="footerCount"></span>
   </footer>
