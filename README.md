@@ -9,7 +9,7 @@ A local-first cockpit for every AI model your machine can use through OpenCode:
 token capacity, real token usage, live gauges, and auto-ranked
 **"best model for the job"** recommendations.
 
-![Animated dashboard demo: gauges, job cards, and a filtered model table](docs/dashboard-demo.gif)
+![Animated dashboard demo: gauges, job cards, and a filtered model table](docs/dashboard-demo-v2.gif)
 
 <details>
 <summary>Full-size screenshot</summary>
