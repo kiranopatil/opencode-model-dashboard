@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T08:48:53+00:00",
+  "generated": "2026-12-10T10:18:05+00:00",
   "version": "opencode v2.4.2",
   "directory": "/home/admin",
   "models": [
@@ -71,6 +71,51 @@
       "costOut": 0,
       "cacheRead": 0,
       "released": 1794787200000,
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "reasoning": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": 0.0,
+        "sessions": 0,
+        "lastUsed": 0,
+        "total": 0
+      }
+    },
+    {
+      "id": "opencode/muse-ember-1.1-free",
+      "provider": "opencode",
+      "name": "Muse Ember 1.1 Free",
+      "context": 1048576,
+      "output": 270000,
+      "status": "active",
+      "enabled": true,
+      "available": true,
+      "type": "chat",
+      "input": [
+        "text",
+        "image",
+        "video",
+        "pdf"
+      ],
+      "outputTypes": [
+        "text"
+      ],
+      "tools": true,
+      "reasoning": false,
+      "variants": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 1796688000000,
       "usage": {
         "input": 0,
         "output": 0,
@@ -252,11 +297,11 @@
       }
     },
     {
-      "id": "opencode/flint-40b-free",
+      "id": "opencode/flint-v1.1-free",
       "provider": "opencode",
-      "name": "Flint 40B Free",
+      "name": "Flint 1.1 Free",
       "context": 262144,
-      "output": 65536,
+      "output": 262144,
       "status": "active",
       "enabled": true,
       "available": true,
@@ -269,17 +314,11 @@
       ],
       "tools": true,
       "reasoning": false,
-      "variants": [
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
+      "variants": [],
       "costIn": 0,
       "costOut": 0,
       "cacheRead": 0,
-      "released": 1792540800000,
+      "released": 1796774400000,
       "usage": {
         "input": 0,
         "output": 0,
@@ -426,15 +465,15 @@
       "cacheRead": 0,
       "released": 1792195200000,
       "usage": {
-        "input": 1534474,
-        "output": 395159,
-        "reasoning": 392382,
-        "cacheRead": 88975488,
+        "input": 2522807,
+        "output": 464886,
+        "reasoning": 502642,
+        "cacheRead": 110854784,
         "cacheWrite": 0,
         "cost": 0.003274,
-        "sessions": 7,
-        "lastUsed": 1796719586218,
-        "total": 2322015
+        "sessions": 9,
+        "lastUsed": 1796897874760,
+        "total": 3490335
       }
     },
     {
@@ -663,8 +702,8 @@
         "cacheRead": 0,
         "cacheWrite": 0,
         "cost": 0.0,
-        "sessions": 1,
-        "lastUsed": 1796711613546,
+        "sessions": 0,
+        "lastUsed": 0,
         "total": 0
       }
     },
@@ -768,21 +807,52 @@
         "lastUsed": 1795800743364,
         "total": 0
       }
+    },
+    {
+      "id": "ollama/gemma3:1b",
+      "provider": "ollama",
+      "name": "gemma3:1b",
+      "context": 0,
+      "output": 0,
+      "status": "unavailable",
+      "enabled": false,
+      "available": false,
+      "type": "chat",
+      "input": [],
+      "outputTypes": [],
+      "tools": false,
+      "reasoning": false,
+      "variants": [],
+      "costIn": 0,
+      "costOut": 0,
+      "cacheRead": 0,
+      "released": 0,
+      "usage": {
+        "input": 470,
+        "output": 2,
+        "reasoning": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": 0.0,
+        "sessions": 1,
+        "lastUsed": 1796824603698,
+        "total": 472
+      }
     }
   ],
   "usage": {
-    "input": 3657334,
-    "output": 688741,
-    "reasoning": 683595,
-    "cacheRead": 145881728,
+    "input": 4646137,
+    "output": 758470,
+    "reasoning": 793855,
+    "cacheRead": 167761024,
     "cacheWrite": 0,
     "cost": 0.013443,
-    "sessions": 26,
-    "lastUsed": 1796719586218,
-    "total": 5029670
+    "sessions": 28,
+    "lastUsed": 1796897874760,
+    "total": 6198462
   },
-  "availableTokens": 11353024,
-  "sessionCount": 26,
-  "usedModels": 4,
+  "availableTokens": 12401600,
+  "sessionCount": 28,
+  "usedModels": 5,
   "syncSeconds": 300
 }

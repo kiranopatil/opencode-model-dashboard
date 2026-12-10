@@ -105,6 +105,10 @@ Rules:
 No other wiring is needed: `buildJobs()` iterates `JOBS`, renders the cards, and
 attaches click-to-filter through event delegation on `#jobs`.
 
+The PDF guide keeps a Python mirror of this scoring in `make_pdf.py` (`JOB_DEFS`).
+When you add or retune a job, update both lists and run `make test`; the tests
+compare the category titles and order and exercise the ranking filters.
+
 ### Filtering the table from a card
 
 Clicking a job card sets the search box to the winning model's ID and re-renders.

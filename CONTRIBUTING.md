@@ -100,12 +100,17 @@ If a change alters the normalized schema, update:
 
 `make check` runs:
 
+- `make test` (unit tests for normalization, usage totals, signatures, and job
+  ranking)
 - `python3 -m py_compile` on all Python files
 - template placeholder and DOM-id sanity checks
 - embedded JSON parsing for `dashboard.html` when present
+- a demo snapshot sanity check
+- repository hygiene checks
 
 The same checks run in CI. See [docs/CI.md](docs/CI.md) for the GitHub Actions
-workflow and the required `workflow` token scope.
+workflow and the required `workflow` token scope. You can also run the tests alone
+with `make test`.
 
 ## Style
 

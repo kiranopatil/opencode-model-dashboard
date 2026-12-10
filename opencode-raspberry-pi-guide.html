@@ -65,9 +65,9 @@ tr:nth-child(even) td { background:#fafbfe; }
   </div>
   <div class="big">From zero to a working AI coding agent on a Pi — plus the exact models, token limits, live usage, and best-fit model for each kind of work.</div>
   <div class="foot">
-    Prepared 2026-12-09 · OpenCode v2.4.2<br>
+    Prepared 2026-12-10 · OpenCode v2.4.2<br>
     Sources: opencode.ai/docs (V2) and the live OpenCode API on this machine.<br>
-    Model list: snapshot.json · 19 models · 2 providers.
+    Model list: snapshot.json · 20 models · 2 providers.
   </div>
 </section>
 
@@ -209,14 +209,14 @@ OPENCODE_LOG_LEVEL=DEBUG opencode</code></pre>
   <h2>Available AI models (this machine)</h2>
   <p class="muted">Live from <code>opencode api get /api/model</code> and <code>/api/session</code>. Token counts are per-request capacity: <b>context</b> = prompt + history window; <b>max output</b> = largest reply. <b>Used</b> is lifetime input + output + reasoning across local sessions.</p>
   <div class="stats">
-    <div class="stat"><div class="v">19</div><div class="k">Models</div></div>
+    <div class="stat"><div class="v">20</div><div class="k">Models</div></div>
     <div class="stat"><div class="v">2</div><div class="k">Providers</div></div>
-    <div class="stat"><div class="v">13</div><div class="k">Free models</div></div>
+    <div class="stat"><div class="v">14</div><div class="k">Free models</div></div>
     <div class="stat"><div class="v">4.2M</div><div class="k">Largest context</div></div>
-    <div class="stat"><div class="v">5.0M</div><div class="k">Tokens used</div></div>
-    <div class="stat"><div class="v">26</div><div class="k">Sessions</div></div>
-    <div class="stat"><div class="v">4</div><div class="k">Models used</div></div>
-    <div class="stat"><div class="v">11.4M</div><div class="k">Total context</div></div>
+    <div class="stat"><div class="v">6.2M</div><div class="k">Tokens used</div></div>
+    <div class="stat"><div class="v">28</div><div class="k">Sessions</div></div>
+    <div class="stat"><div class="v">5</div><div class="k">Models used</div></div>
+    <div class="stat"><div class="v">12.4M</div><div class="k">Total context</div></div>
   </div>
   <table>
     <tr><th>Model ID</th><th>Provider</th><th class="num">Context</th><th class="num">Max out</th><th class="num">Used</th><th class="num">$/1M in / out</th><th>Status</th></tr>
@@ -229,18 +229,19 @@ OPENCODE_LOG_LEVEL=DEBUG opencode</code></pre>
 <tr><td><code>groq/meta-llama/llama-prompt-guard-2-86m</code></td><td><span class="badge groq">groq</span></td><td class="num">512 <small>(512)</small></td><td class="num">512</td><td class="num"><span class="muted">—</span></td><td class="num">$0.04 / $0.04</td><td>beta</td></tr>
 <tr><td><code>opencode/subq-savant-1.4-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">4,194,304 <small>(4.2M)</small></td><td class="num">4,194,304</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>beta</td></tr>
 <tr><td><code>opencode/hy4-flash-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">1,048,576 <small>(1.0M)</small></td><td class="num">65,536</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
+<tr><td><code>opencode/muse-ember-1.1-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">1,048,576 <small>(1.0M)</small></td><td class="num">270,000</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/nemotron-3.5-super-vl-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">1,048,576 <small>(1.0M)</small></td><td class="num">131,072</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/seaglass-alpha-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">1,048,576 <small>(1.0M)</small></td><td class="num">131,072</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/tidepool-alpha-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">1,048,576 <small>(1.0M)</small></td><td class="num">131,072</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/tinsel-alpha-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">1,048,576 <small>(1.0M)</small></td><td class="num">524,288</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
-<tr><td><code>opencode/flint-40b-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">262,144 <small>(262K)</small></td><td class="num">65,536</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
+<tr><td><code>opencode/flint-v1.1-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">262,144 <small>(262K)</small></td><td class="num">262,144</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/iceman-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">262,144 <small>(262K)</small></td><td class="num">131,072</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/nemotron-3.5-lightning-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">262,144 <small>(262K)</small></td><td class="num">262,144</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/big-pickle</code></td><td><span class="badge opencode">opencode</span></td><td class="num">200,000 <small>(200K)</small></td><td class="num">32,000</td><td class="num">2.7M <small>(13 sess)</small></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
-<tr><td><code>opencode/deepseek-v4.1-flash-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">200,000 <small>(200K)</small></td><td class="num">32,000</td><td class="num">2.3M <small>(7 sess)</small></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
+<tr><td><code>opencode/deepseek-v4.1-flash-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">200,000 <small>(200K)</small></td><td class="num">32,000</td><td class="num">3.5M <small>(9 sess)</small></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
 <tr><td><code>opencode/mimo-v2.6-flash-free</code></td><td><span class="badge opencode">opencode</span></td><td class="num">200,000 <small>(200K)</small></td><td class="num">32,000</td><td class="num"><span class="muted">—</span></td><td class="num"><span class="badge free">Free</span></td><td>active</td></tr>
   </table>
-  <div class="note warn">Free models are offered for a limited time and some providers may retain or use prompts for improvement — check the Console model page before sending confidential code. Billing quota is not exposed locally: <code>/api/experimental/usage/limits</code> returned no data because no Console workspace is signed in. <b>Used</b> excludes cached prompt reads (145.9M this workspace); those are tracked separately in the dashboard for cost visibility.</div>
+  <div class="note warn">Free models are offered for a limited time and some providers may retain or use prompts for improvement — check the Console model page before sending confidential code. Billing quota is not exposed locally: <code>/api/experimental/usage/limits</code> returned no data because no Console workspace is signed in. <b>Used</b> excludes cached prompt reads (167.8M this workspace); those are tracked separately in the dashboard for cost visibility.</div>
   <div class="footer"><span>OpenCode on Raspberry Pi</span><span>5 / 9</span></div>
 </section>
 
@@ -256,7 +257,7 @@ OPENCODE_LOG_LEVEL=DEBUG opencode</code></pre>
 <tr><td><b>Deep reasoning</b></td><td><b>GPT OSS 120B</b><br><small>groq/openai/gpt-oss-120b</small></td><td>reasoning family, 131K context, tools</td><td>DeepSeek V4.1 Flash Free</td></tr>
 <tr><td><b>Vision &amp; screenshots</b></td><td><b>Nemotron 3.5 Super VL Free</b><br><small>opencode/nemotron-3.5-super-vl-free</small></td><td>image input, 1.0M context, tools, free</td><td>Hy4 flash Free</td></tr>
 <tr><td><b>PDF extraction</b></td><td><b>SubQ Savant 1.4 Free</b><br><small>opencode/subq-savant-1.4-free</small></td><td>PDF input, 4.2M context, tools, image</td><td>Tinsel Alpha Free</td></tr>
-<tr><td><b>Video &amp; audio</b></td><td><b>Tinsel Alpha Free</b><br><small>opencode/tinsel-alpha-free</small></td><td>video/audio input, 1.0M context, tools, image/pdf</td><td>MiMo-V2.6-Flash Free</td></tr>
+<tr><td><b>Video &amp; audio</b></td><td><b>Tinsel Alpha Free</b><br><small>opencode/tinsel-alpha-free</small></td><td>video/audio input, 1.0M context, tools, image/pdf</td><td>Muse Ember 1.1 Free</td></tr>
 <tr><td><b>Fast free chat</b></td><td><b>Hy4 flash Free</b><br><small>opencode/hy4-flash-free</small></td><td>low latency, zero cost, 1.0M context, tools, image</td><td>DeepSeek V4.1 Flash Free</td></tr>
 <tr><td><b>Tool calling</b></td><td><b>GPT OSS 120B</b><br><small>groq/openai/gpt-oss-120b</small></td><td>tool support, 131K context</td><td>DeepSeek V4.1 Flash Free</td></tr>
 <tr><td><b>Safety guardrails</b></td><td><b>Prompt Guard 2 86M</b><br><small>groq/meta-llama/llama-prompt-guard-2-86m</small></td><td>prompt guard, 512 context</td><td>Llama Prompt Guard 2 22M</td></tr>

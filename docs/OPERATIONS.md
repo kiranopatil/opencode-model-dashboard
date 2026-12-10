@@ -118,6 +118,16 @@ python3 run.py serve
 
 `Ctrl+C` stops it. Logs go to the terminal instead of the log file.
 
+### Demo mode (no OpenCode)
+
+```sh
+python3 run.py demo
+```
+
+Serves the checked-in `demo/snapshot.json` on **http://127.0.0.1:8766/** and
+skips the sync loop. It never calls the `opencode` CLI and never writes a PID,
+log, or snapshot file. `Ctrl+C` stops it. On Windows use `py run.py demo`.
+
 ### Stop / restart
 
 ```sh
@@ -166,6 +176,7 @@ skipped, with an explanatory error.
 | Page | `./dashboard.html` | Generated standalone page |
 | Raw catalog | `./models.raw.json` | Last `/api/model` response |
 | Raw sessions | `./sessions.raw.json` | Last `/api/session` response (gitignored) |
+| Demo snapshot | `./demo/snapshot.json` | Checked-in sample data for `run.py demo` |
 
 `<temp>` is `/tmp` on Linux/macOS and `%TEMP%` on Windows.
 

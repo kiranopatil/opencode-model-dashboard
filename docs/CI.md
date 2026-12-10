@@ -2,10 +2,12 @@
 
 `make check` (and `python3 scripts/check.py`) runs the full local check suite:
 
+- runs the unit tests in `tests/` (`python3 -m unittest discover`)
 - byte-compiles every Python file
 - verifies `template.html` has its `__DATA__` placeholder and required snippets
 - parses the embedded JSON in `dashboard.html`
 - checks required DOM IDs, duplicate IDs, and unresolved `getElementById` targets
+- validates the checked-in `demo/snapshot.json`
 - confirms `sessions.raw.json` is gitignored and not tracked
 - validates launcher scripts
 
@@ -13,8 +15,10 @@ The project has no third-party dependencies, so CI needs only Python.
 
 ## GitHub Actions
 
-Save the following as `.github/workflows/ci.yml`. The workflow file must be pushed
-with a token that has the **`workflow`** scope; a plain `repo`-scoped OAuth token is
+Save the workflow below as `.github/workflows/ci.yml` to enable the GitHub Actions
+badge. The README currently uses a `make check` badge; swap it for the Actions
+badge after the workflow is active. Changes to a workflow file must be pushed with
+a token that has the **`workflow`** scope; a plain `repo`-scoped OAuth token is
 rejected with:
 
 ```
@@ -49,7 +53,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.8", "3.12"]
+        python: ["3.12"]
+        include:
+          - os: ubuntu-latest
+            python: "3.8"
     steps:
       - uses: actions/checkout@v4
 
@@ -57,6 +64,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
 
       - name: Byte-compile
         run: python -m py_compile build.py serve.py run.py make_pdf.py
@@ -81,12 +91,13 @@ jobs:
 
 ## Other CI systems
 
-Run the same two commands on any runner with Python 3.8+:
+Run the same commands on any runner with Python 3.8+:
 
 ```sh
+python3 -m unittest discover -s tests -t . -v
 python3 -m py_compile build.py serve.py run.py make_pdf.py
 python3 scripts/check.py
 ```
 
 No OpenCode CLI is required for these checks — they validate the template, the
-generated page, and repository hygiene, not live data.
+generated page, demo data, ranking logic, and repository hygiene, not live data.

@@ -47,6 +47,8 @@ snapshot.json      dashboard.html
 | `serve.bat` / `refresh.bat` | Windows wrappers (`python` or `py`). |
 | `make_pdf.py` | Generates the Raspberry Pi PDF guide from the snapshot. |
 | `scripts/check.py` | Standard-library sanity checks for CI and `make check`. |
+| `tests/` | Unit tests for normalization, usage totals, signatures, and job ranking. |
+| `demo/snapshot.json` | Checked-in sample snapshot for `run.py demo` (no OpenCode needed). |
 
 ## Build pipeline (`build.py`)
 
@@ -84,6 +86,13 @@ snapshot.json      dashboard.html
 - `ThreadingHTTPServer` binds `0.0.0.0:8765`. If the port is taken, it tries the
   next 19 ports.
 - Endpoints: `/`, `/api/models`, `/health` (see [API.md](API.md)).
+
+### Demo mode
+
+`serve.py --demo` loads `demo/snapshot.json`, renders it with the same template,
+and skips both the OpenCode fetch and the background sync loop. `run.py demo`
+starts that mode in the foreground on port 8766. Demo mode is read-only: it does
+not write a PID file, a log file, or `snapshot.json`.
 
 ### Concurrency
 

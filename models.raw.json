@@ -4,6 +4,160 @@
   },
   "data": [
     {
+      "id": "flint-v1.1-free",
+      "modelID": "flint-v1.1-free",
+      "providerID": "opencode",
+      "type": "chat",
+      "family": "flint-free",
+      "name": "Flint 1.1 Free",
+      "compatibility": {
+        "reasoningField": "reasoning_content"
+      },
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "apiKey": "public",
+        "baseURL": "https://opencode.ai/inference/openai/v1",
+        "provider": "opencode"
+      },
+      "capabilities": {
+        "tools": true,
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ],
+        "temperature": true
+      },
+      "variants": [],
+      "time": {
+        "released": 1796774400000
+      },
+      "cost": [
+        {
+          "input": 0,
+          "output": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "status": "active",
+      "enabled": true,
+      "limit": {
+        "context": 262144,
+        "output": 262144
+      }
+    },
+    {
+      "id": "muse-ember-1.1-free",
+      "modelID": "muse-ember-1.1-free",
+      "providerID": "opencode",
+      "type": "chat",
+      "family": "muse-ember-free",
+      "name": "Muse Ember 1.1 Free",
+      "package": "@opencode/ai/providers/openai/responses",
+      "settings": {
+        "apiKey": "public",
+        "baseURL": "https://opencode.ai/inference/openai/v1"
+      },
+      "capabilities": {
+        "tools": true,
+        "input": [
+          "text",
+          "image",
+          "video",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "temperature": true
+      },
+      "variants": [
+        {
+          "id": "minimal",
+          "settings": {
+            "reasoningEffort": "minimal",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        },
+        {
+          "id": "low",
+          "settings": {
+            "reasoningEffort": "low",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        },
+        {
+          "id": "medium",
+          "settings": {
+            "reasoningEffort": "medium",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        },
+        {
+          "id": "high",
+          "settings": {
+            "reasoningEffort": "high",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        },
+        {
+          "id": "xhigh",
+          "settings": {
+            "reasoningEffort": "xhigh",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        },
+        {
+          "id": "max",
+          "settings": {
+            "reasoningEffort": "max",
+            "reasoningSummary": "auto",
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        }
+      ],
+      "time": {
+        "released": 1796688000000
+      },
+      "cost": [
+        {
+          "input": 0,
+          "output": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "status": "active",
+      "enabled": true,
+      "limit": {
+        "context": 1048576,
+        "output": 270000
+      }
+    },
+    {
       "id": "tinsel-alpha-free",
       "modelID": "tinsel-alpha-free",
       "providerID": "opencode",
@@ -401,84 +555,6 @@
       "limit": {
         "context": 262144,
         "output": 131072
-      }
-    },
-    {
-      "id": "flint-40b-free",
-      "modelID": "flint-40b-free",
-      "providerID": "opencode",
-      "type": "chat",
-      "family": "flint-free",
-      "name": "Flint 40B Free",
-      "compatibility": {
-        "reasoningField": "reasoning_content"
-      },
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
-        "apiKey": "public",
-        "baseURL": "https://opencode.ai/inference/openai/v1",
-        "provider": "opencode"
-      },
-      "capabilities": {
-        "tools": true,
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "temperature": true
-      },
-      "variants": [
-        {
-          "id": "low",
-          "settings": {
-            "reasoningEffort": "low"
-          }
-        },
-        {
-          "id": "medium",
-          "settings": {
-            "reasoningEffort": "medium"
-          }
-        },
-        {
-          "id": "high",
-          "settings": {
-            "reasoningEffort": "high"
-          }
-        },
-        {
-          "id": "xhigh",
-          "settings": {
-            "reasoningEffort": "xhigh"
-          }
-        },
-        {
-          "id": "max",
-          "settings": {
-            "reasoningEffort": "max"
-          }
-        }
-      ],
-      "time": {
-        "released": 1792540800000
-      },
-      "cost": [
-        {
-          "input": 0,
-          "output": 0,
-          "cache": {
-            "read": 0,
-            "write": 0
-          }
-        }
-      ],
-      "status": "active",
-      "enabled": true,
-      "limit": {
-        "context": 262144,
-        "output": 65536
       }
     },
     {
@@ -1031,48 +1107,6 @@
       }
     },
     {
-      "id": "meta-llama/llama-prompt-guard-2-86m",
-      "modelID": "meta-llama/llama-prompt-guard-2-86m",
-      "providerID": "groq",
-      "type": "chat",
-      "family": "llama-prompt-guard",
-      "name": "Prompt Guard 2 86M",
-      "package": "@opencode/ai/providers/groq",
-      "settings": {
-        "baseURL": "https://api.groq.com/openai/v1"
-      },
-      "capabilities": {
-        "tools": false,
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "temperature": false
-      },
-      "variants": [],
-      "time": {
-        "released": 1745884800000
-      },
-      "cost": [
-        {
-          "input": 0.04,
-          "output": 0.04,
-          "cache": {
-            "read": 0,
-            "write": 0
-          }
-        }
-      ],
-      "status": "beta",
-      "enabled": true,
-      "limit": {
-        "context": 512,
-        "output": 512
-      }
-    },
-    {
       "id": "meta-llama/llama-prompt-guard-2-22m",
       "modelID": "meta-llama/llama-prompt-guard-2-22m",
       "providerID": "groq",
@@ -1101,6 +1135,48 @@
         {
           "input": 0.03,
           "output": 0.03,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "status": "beta",
+      "enabled": true,
+      "limit": {
+        "context": 512,
+        "output": 512
+      }
+    },
+    {
+      "id": "meta-llama/llama-prompt-guard-2-86m",
+      "modelID": "meta-llama/llama-prompt-guard-2-86m",
+      "providerID": "groq",
+      "type": "chat",
+      "family": "llama-prompt-guard",
+      "name": "Prompt Guard 2 86M",
+      "package": "@opencode/ai/providers/groq",
+      "settings": {
+        "baseURL": "https://api.groq.com/openai/v1"
+      },
+      "capabilities": {
+        "tools": false,
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ],
+        "temperature": false
+      },
+      "variants": [],
+      "time": {
+        "released": 1745884800000
+      },
+      "cost": [
+        {
+          "input": 0.04,
+          "output": 0.04,
           "cache": {
             "read": 0,
             "write": 0

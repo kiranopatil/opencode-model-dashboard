@@ -1,10 +1,22 @@
 # OpenCode Model Dashboard
 
+[![CI: make check](https://img.shields.io/badge/CI-make%20check-brightgreen)](docs/CI.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Local-first](https://img.shields.io/badge/local--first-no%20cloud-2ea44f)](#security)
+
 A local-first cockpit for every AI model your machine can use through OpenCode:
 token capacity, real token usage, live gauges, and auto-ranked
 **"best model for the job"** recommendations.
 
+![Animated dashboard demo: gauges, job cards, and a filtered model table](docs/dashboard-demo.gif)
+
+<details>
+<summary>Full-size screenshot</summary>
+
 ![Dashboard cockpit: speedometer gauges, job recommendations, and the model table](docs/dashboard-cockpit.png)
+
+</details>
 
 <details>
 <summary>Mobile view</summary>
@@ -27,6 +39,8 @@ token capacity, real token usage, live gauges, and auto-ranked
   greyed out so their historical usage remains accounted for.
 - **Live and cheap** — syncs every 5 minutes, returns `304 Not Modified` when nothing
   changed, and uses no database or frontend framework.
+- **Preview without OpenCode** — `python3 run.py demo` serves a checked-in sample
+  snapshot, so the UI can be explored before the CLI is installed.
 - **Runs anywhere** — Linux, Debian/Ubuntu, macOS, and Windows. Python 3.8+ standard
   library only; the page is plain HTML/CSS/JS.
 
@@ -42,7 +56,20 @@ Requirements on the host:
 
 No `pip install` is required.
 
-Install and verify OpenCode first, then start the dashboard:
+### Preview without OpenCode
+
+The repo ships a sample snapshot, so you can see the cockpit before installing
+anything:
+
+```sh
+python3 run.py demo
+```
+
+Open **http://127.0.0.1:8766/**. Demo mode serves `demo/snapshot.json` only: it
+never calls the OpenCode CLI and never writes to the repository. Press `Ctrl+C` to
+stop. On Windows use `py run.py demo`.
+
+Install and verify OpenCode first, then start the live dashboard:
 
 ```sh
 curl -fsSL https://opencode.ai/v2/install | bash
@@ -271,13 +298,15 @@ Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 ├── serve.sh / refresh.sh    # Unix wrappers
 ├── serve.bat / refresh.bat  # Windows wrappers
 ├── guide.bat                # Windows PDF guide wrapper
-├── Makefile                 # make start|stop|status|refresh|guide|check
+├── Makefile                 # make start|stop|status|refresh|demo|test|guide|check
 ├── models.raw.json          # last model catalog
 ├── sessions.raw.json        # last sessions (gitignored)
 ├── snapshot.json            # normalized snapshot (changed only on data change)
+├── demo/snapshot.json       # checked-in sample data for demo mode
 ├── make_pdf.py              # PDF guide generator
 ├── docs/                    # architecture, API, operations, customization, CI
 ├── scripts/check.py         # local + CI sanity checks
+├── tests/                   # unit tests for normalization and job scoring
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── CHANGELOG.md
@@ -305,13 +334,17 @@ Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 ## Development
 
 ```sh
-make check      # byte-compile Python + verify template/JSON wiring
+make test       # unit tests: normalization, totals, job ranking
+make check      # tests + byte-compile + repository sanity checks
 make refresh    # rebuild dashboard.html
 make start      # run the server
+make demo       # preview sample data without OpenCode
 ```
 
 No third-party Python packages and no JavaScript build step. Edit `template.html`,
-not `dashboard.html` (the latter is generated). See [CONTRIBUTING.md](CONTRIBUTING.md).
+not `dashboard.html` (the latter is generated). The job ranking is mirrored in
+`make_pdf.py` for the guide; `tests/test_jobs.py` keeps the categories in sync.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Demo mode: `python3 run.py demo` serves the checked-in `demo/snapshot.json` on
+  port 8766 without the OpenCode CLI, sync loop, or writable runtime files.
+- Unit tests for snapshot normalization, usage aggregation, content signatures,
+  job filters/ranking, and template/job-category parity (`make test`).
+- Animated cockpit GIF and license/Python/local-first badges in the README.
 - `make guide` / `guide.bat` and cross-platform browser discovery for PDF guide
   generation (Chromium, Chrome, or Edge on Linux, macOS, and Windows).
 

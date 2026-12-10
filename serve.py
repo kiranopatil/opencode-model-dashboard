@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Serve the OpenCode model/usage dashboard and refresh its data every 5 minutes.
 
+Run with --demo to serve the checked-in sample snapshot when OpenCode is not
+installed. Demo mode never calls the OpenCode CLI and never writes files.
+
 Endpoints:
   /            dashboard HTML with the latest embedded snapshot
   /api/models  normalized snapshot JSON (the page polls this every 5 minutes)
@@ -18,6 +21,7 @@ import build
 
 HERE = Path(__file__).resolve().parent
 SNAPSHOT = HERE / "snapshot.json"
+DEMO_SNAPSHOT = HERE / "demo" / "snapshot.json"
 SYNC_SECONDS = 300
 
 _lock = threading.Lock()
@@ -60,6 +64,24 @@ def load_or_refresh():
             _state["signature"] = signature
             _state["etag"] = '"%s"' % signature[:16]
         return info
+
+
+def load_demo():
+    """Serve a checked-in sample snapshot without calling the OpenCode CLI."""
+    if not DEMO_SNAPSHOT.exists():
+        raise SystemExit(f"Demo snapshot not found: {DEMO_SNAPSHOT}")
+    info = json.loads(DEMO_SNAPSHOT.read_text(encoding="utf-8"))
+    signature = build.content_signature(info)
+    with _lock:
+        _state["html"] = build.render_html(info)
+        _state["snapshot"] = info
+        _state["signature"] = signature
+        _state["etag"] = '"%s"' % signature[:16]
+    print(
+        f"[demo] serving {len(info['models'])} sample models from {DEMO_SNAPSHOT.name}",
+        flush=True,
+    )
+    return info
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -127,9 +149,17 @@ def main():
     ap.add_argument("--host", default="0.0.0.0", help="bind address (default: all interfaces, for LAN access)")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--interval", type=int, default=SYNC_SECONDS, help="sync seconds (default 300)")
+    ap.add_argument(
+        "--demo",
+        action="store_true",
+        help="serve demo/snapshot.json only; never calls the OpenCode CLI",
+    )
     args = ap.parse_args()
 
-    load_or_refresh()
+    if args.demo:
+        load_demo()
+    else:
+        load_or_refresh()
 
     server = None
     for port in range(args.port, args.port + 20):
@@ -143,8 +173,9 @@ def main():
         raise SystemExit(f"No free port from {args.port}")
 
     stop = threading.Event()
-    worker = threading.Thread(target=sync_loop, args=(stop, args.interval), daemon=True)
-    worker.start()
+    if not args.demo:
+        worker = threading.Thread(target=sync_loop, args=(stop, args.interval), daemon=True)
+        worker.start()
     urls = [f"http://127.0.0.1:{args.port}/"]
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
@@ -152,7 +183,8 @@ def main():
             urls.append(f"http://{s.getsockname()[0]}:{args.port}/")
     except OSError:
         pass
-    print(f"Dashboard running at {' and '.join(urls)} (sync every {args.interval}s)", flush=True)
+    mode = "demo data, no sync" if args.demo else f"sync every {args.interval}s"
+    print(f"Dashboard running at {' and '.join(urls)} ({mode})", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

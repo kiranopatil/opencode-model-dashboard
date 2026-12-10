@@ -16,6 +16,7 @@ TEMPLATE = ROOT / "template.html"
 DASHBOARD = ROOT / "dashboard.html"
 GUIDE = ROOT / "opencode-raspberry-pi-guide.html"
 GUIDE_PDF = ROOT / "opencode-raspberry-pi-guide.pdf"
+DEMO = ROOT / "demo" / "snapshot.json"
 GITIGNORE = ROOT / ".gitignore"
 
 REQUIRED_IDS = [
@@ -142,6 +143,38 @@ def check_guide():
         fail("opencode-raspberry-pi-guide.pdf looks empty")
 
 
+def check_demo():
+    if not DEMO.exists():
+        fail("demo/snapshot.json is missing (demo mode will not start)")
+        return
+    try:
+        info = json.loads(DEMO.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        fail(f"demo/snapshot.json is not valid JSON: {exc}")
+        return
+    for key in (
+        "generated",
+        "version",
+        "directory",
+        "models",
+        "usage",
+        "availableTokens",
+        "sessionCount",
+        "usedModels",
+        "syncSeconds",
+    ):
+        if key not in info:
+            fail(f"demo/snapshot.json is missing {key!r}")
+    if not info.get("demo"):
+        fail("demo/snapshot.json is missing \"demo\": true")
+    if not info.get("models"):
+        fail("demo/snapshot.json has no models")
+    if not any(model.get("available") for model in info.get("models", [])):
+        fail("demo/snapshot.json has no available models")
+    if "/home/admin" in str(info.get("directory", "")):
+        fail("demo/snapshot.json contains a local user directory")
+
+
 def check_gitignore():
     if not GITIGNORE.exists():
         fail(".gitignore is missing")
@@ -170,6 +203,7 @@ def main():
     check_template()
     check_dashboard()
     check_guide()
+    check_demo()
     check_gitignore()
     check_not_tracked()
     if errors:

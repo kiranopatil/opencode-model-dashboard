@@ -10,6 +10,7 @@ Usage:
     python run.py status
     python run.py refresh          # one-shot rebuild of dashboard.html
     python run.py serve            # run the server in the foreground
+    python run.py demo             # serve sample data without OpenCode (foreground)
 """
 
 import argparse
@@ -28,6 +29,7 @@ RUNTIME = Path(tempfile.gettempdir()) / "opencode-dashboard"
 PIDFILE = RUNTIME / "dashboard.pid"
 LOGFILE = RUNTIME / "dashboard.log"
 DEFAULT_PORT = 8765
+DEMO_PORT = 8766
 DEFAULT_INTERVAL = 300
 HEALTH_SPAN = 20
 
@@ -60,7 +62,7 @@ def alive(pid):
         return False
 
 
-def start(port, interval, host, foreground=False):
+def start(port, interval, host, foreground=False, demo=False):
     pid = read_pid()
     if not foreground and alive(pid):
         print(f"Already running (pid {pid})")
@@ -74,6 +76,8 @@ def start(port, interval, host, foreground=False):
         "--port", str(port),
         "--interval", str(interval),
     ]
+    if demo:
+        cmd.append("--demo")
 
     if foreground:
         os.execv(sys.executable, cmd)
@@ -166,24 +170,35 @@ def main():
         "action",
         nargs="?",
         default="start",
-        choices=["start", "stop", "restart", "status", "refresh", "serve"],
+        choices=["start", "stop", "restart", "status", "refresh", "serve", "demo"],
     )
     ap.add_argument("--host", default="0.0.0.0", help="bind address (default: all interfaces)")
-    ap.add_argument("--port", type=int, default=DEFAULT_PORT)
+    ap.add_argument(
+        "--port",
+        type=int,
+        default=None,
+        help=f"port (default: {DEFAULT_PORT}; demo: {DEMO_PORT})",
+    )
     ap.add_argument("--interval", type=int, default=DEFAULT_INTERVAL, help="sync seconds (default 300)")
     args = ap.parse_args()
 
+    port = args.port if args.port is not None else (
+        DEMO_PORT if args.action == "demo" else DEFAULT_PORT
+    )
+
     if args.action == "start":
-        return start(args.port, args.interval, args.host)
+        return start(port, args.interval, args.host)
     if args.action == "serve":
-        return start(args.port, args.interval, args.host, foreground=True)
+        return start(port, args.interval, args.host, foreground=True)
+    if args.action == "demo":
+        return start(port, args.interval, args.host, foreground=True, demo=True)
     if args.action == "stop":
         return stop()
     if args.action == "restart":
         stop()
-        return start(args.port, args.interval, args.host)
+        return start(port, args.interval, args.host)
     if args.action == "status":
-        return status(args.port)
+        return status(port)
     return refresh()
 
 
