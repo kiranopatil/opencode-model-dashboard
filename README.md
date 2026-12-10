@@ -9,6 +9,9 @@ A local-first cockpit for every AI model your machine can use through OpenCode:
 token capacity, real token usage, live gauges, and auto-ranked
 **"best model for the job"** recommendations.
 
+> The CI badge tracks the local `make check` suite. A ready-to-use GitHub Actions
+> workflow is in [`docs/ci.yml`](docs/ci.yml).
+
 ![Animated dashboard demo: gauges, job cards, and a filtered model table](docs/dashboard-demo-v2.gif)
 
 <details>
