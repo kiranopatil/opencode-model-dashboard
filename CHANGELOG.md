@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 - Unit tests for snapshot normalization, usage aggregation, content signatures,
   job filters/ranking, and template/job-category parity (`make test`).
 - Animated cockpit GIF and license/Python/local-first badges in the README.
+- A ready-to-use GitHub Actions workflow in `docs/ci.yml`; copy it to
+  `.github/workflows/ci.yml` after granting the `workflow` token scope.
 - `make guide` / `guide.bat` and cross-platform browser discovery for PDF guide
   generation (Chromium, Chrome, or Edge on Linux, macOS, and Windows).
 

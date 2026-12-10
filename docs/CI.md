@@ -15,7 +15,8 @@ The project has no third-party dependencies, so CI needs only Python.
 
 ## GitHub Actions
 
-Save the workflow below as `.github/workflows/ci.yml` to enable the GitHub Actions
+A ready-to-use copy is in `docs/ci.yml`. Copy it to `.github/workflows/ci.yml`
+(through the GitHub web UI or after refreshing scope) to enable the GitHub Actions
 badge. The README currently uses a `make check` badge; swap it for the Actions
 badge after the workflow is active. Changes to a workflow file must be pushed with
 a token that has the **`workflow`** scope; a plain `repo`-scoped OAuth token is

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.12"]
+        include:
+          - os: ubuntu-latest
+            python: "3.8"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Byte-compile
+        run: python -m py_compile build.py serve.py run.py make_pdf.py
+
+      - name: Repository checks
+        run: python scripts/check.py
+
+      - name: Validate launchers (POSIX)
+        if: runner.os != 'Windows'
+        run: |
+          bash -n serve.sh
+          bash -n refresh.sh
+          test -x serve.sh && test -x refresh.sh
+
+      - name: Validate launchers (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          findstr /C:"run.py" serve.bat
+          findstr /C:"build.py" refresh.bat
