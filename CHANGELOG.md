@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Six switchable dashboard skins (`cockpit`, `aurora`, `ember`, `forest`,
+  `orchid`, `daylight`) with a top-bar picker, `?skin=` deep links, and
+  per-browser persistence.
 - Demo mode: `python3 run.py demo` serves the checked-in `demo/snapshot.json` on
   port 8766 without the OpenCode CLI, sync loop, or writable runtime files.
 - Unit tests for snapshot normalization, usage aggregation, content signatures,

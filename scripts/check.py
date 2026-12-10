@@ -41,6 +41,7 @@ REQUIRED_IDS = [
     "syncState",
     "syncText",
     "footerCount",
+    "skin",
 ]
 
 REQUIRED_SNIPPETS = [
@@ -49,6 +50,8 @@ REQUIRED_SNIPPETS = [
     "const JOBS = [",
     "SYNC_MS = 300000",
     'id="data"',
+    'html[data-skin="aurora"]',
+    "applySkin(",
 ]
 
 errors = []

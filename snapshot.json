@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T10:18:05+00:00",
+  "generated": "2026-12-10T11:04:24+00:00",
   "version": "opencode v2.4.2",
   "directory": "/home/admin",
   "models": [
@@ -465,15 +465,15 @@
       "cacheRead": 0,
       "released": 1792195200000,
       "usage": {
-        "input": 2522807,
-        "output": 464886,
-        "reasoning": 502642,
-        "cacheRead": 110854784,
+        "input": 2714860,
+        "output": 494264,
+        "reasoning": 557017,
+        "cacheRead": 123210624,
         "cacheWrite": 0,
         "cost": 0.003274,
-        "sessions": 9,
-        "lastUsed": 1796897874760,
-        "total": 3490335
+        "sessions": 10,
+        "lastUsed": 1796900656891,
+        "total": 3766141
       }
     },
     {
@@ -807,52 +807,21 @@
         "lastUsed": 1795800743364,
         "total": 0
       }
-    },
-    {
-      "id": "ollama/gemma3:1b",
-      "provider": "ollama",
-      "name": "gemma3:1b",
-      "context": 0,
-      "output": 0,
-      "status": "unavailable",
-      "enabled": false,
-      "available": false,
-      "type": "chat",
-      "input": [],
-      "outputTypes": [],
-      "tools": false,
-      "reasoning": false,
-      "variants": [],
-      "costIn": 0,
-      "costOut": 0,
-      "cacheRead": 0,
-      "released": 0,
-      "usage": {
-        "input": 470,
-        "output": 2,
-        "reasoning": 0,
-        "cacheRead": 0,
-        "cacheWrite": 0,
-        "cost": 0.0,
-        "sessions": 1,
-        "lastUsed": 1796824603698,
-        "total": 472
-      }
     }
   ],
   "usage": {
-    "input": 4646137,
-    "output": 758470,
-    "reasoning": 793855,
-    "cacheRead": 167761024,
+    "input": 4837720,
+    "output": 787846,
+    "reasoning": 848230,
+    "cacheRead": 180116864,
     "cacheWrite": 0,
     "cost": 0.013443,
     "sessions": 28,
-    "lastUsed": 1796897874760,
-    "total": 6198462
+    "lastUsed": 1796900656891,
+    "total": 6473796
   },
   "availableTokens": 12401600,
   "sessionCount": 28,
-  "usedModels": 5,
+  "usedModels": 4,
   "syncSeconds": 300
 }

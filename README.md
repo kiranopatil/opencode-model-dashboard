@@ -44,6 +44,8 @@ token capacity, real token usage, live gauges, and auto-ranked
   changed, and uses no database or frontend framework.
 - **Preview without OpenCode** — `python3 run.py demo` serves a checked-in sample
   snapshot, so the UI can be explored before the CLI is installed.
+- **Six built-in skins** — Cockpit, Aurora, Ember, Forest, Orchid, and a light
+  Daylight theme, switchable from the top bar and remembered per browser.
 - **Runs anywhere** — Linux, Debian/Ubuntu, macOS, and Windows. Python 3.8+ standard
   library only; the page is plain HTML/CSS/JS.
 
@@ -134,6 +136,34 @@ for **private/LAN** networks only.
 The server binds `0.0.0.0:8765` for LAN convenience. It has **no authentication**;
 see [Security](#security) and [docs/OPERATIONS.md](docs/OPERATIONS.md) before
 exposing it beyond a trusted network.
+
+---
+
+## Skins
+
+Pick a look from the **skin** menu in the top bar. The choice is stored in
+`localStorage`, so it survives reloads and server restarts; every page load also
+accepts a `?skin=` deep link:
+
+```text
+http://127.0.0.1:8765/?skin=aurora
+http://127.0.0.1:8765/?skin=daylight
+```
+
+| Skin | Feel |
+|---|---|
+| `cockpit` | Deep navy with amber and cyan gauges (default) |
+| `aurora` | Indigo night with cyan and violet |
+| `ember` | Warm charcoal with ember orange |
+| `forest` | Dark green with mint gauges |
+| `orchid` | Plum with pink and lilac |
+| `daylight` | Light, high-contrast paper theme |
+
+![The six dashboard skins: cockpit, aurora, ember, forest, orchid, daylight](docs/dashboard-skins.png)
+
+Skins only remap CSS tokens, so all six ship in the same self-contained HTML file
+and switching never touches the data or the server. See
+[docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md#skins) to add your own.
 
 ---
 

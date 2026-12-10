@@ -9,28 +9,47 @@ refresh.bat         # Windows
 
 `dashboard.html` is generated — do not edit it directly.
 
-## Theme
+## Skins
 
-Colors are CSS variables at the top of `template.html`:
+The dashboard ships six skins: `cockpit`, `aurora`, `ember`, `forest`, `orchid`,
+and `daylight`. Users pick one from the top bar; the choice is saved in
+`localStorage` and can be deep-linked with `?skin=aurora`.
+
+Each skin is a block of CSS custom properties in `template.html`:
 
 ```css
-:root{
-  --bg:#05070b;      /* page background        */
-  --panel:rgba(13,17,25,.82);
-  --text:#eaf0fb;    /* primary text           */
-  --muted:#8b97ad;   /* secondary text         */
-  --amber:#ffb84d;   /* primary accent         */
-  --cyan:#4fd8ff;    /* secondary accent       */
-  --green:#5be08f;   /* healthy / online       */
-  --red:#ff5c6c;     /* danger / offline       */
-  --violet:#8b7cff;
-  --pink:#ff7ab6;
+html[data-skin="aurora"]{
+  --bg:#04060f; --bg-top:#070c1a;
+  --amber:#63d8ff; --amber-rgb:99,216,255;
+  /* …the rest of the token set… */
 }
 ```
 
-Change these to reskin the whole cockpit. The three gauges pick their colors from
-their own arguments in `buildCluster()`, so you can also give each dial a distinct
-accent.
+The default (`cockpit`) lives in `:root`. A skin only overrides tokens; component
+rules never contain literal accent colours, so a new palette automatically reaches
+the gauges, table, job cards, and sidebar. The main roles:
+
+| Token | Role |
+|---|---|
+| `--amber`, `--amber-rgb` | primary accent (gauges, chips, highlights) |
+| `--cyan`, `--cyan-rgb` | secondary accent (capacity bars, models gauge) |
+| `--green`, `--red` | healthy / offline |
+| `--bg`, `--bg-top`, `--surface`, `--panel` | page and card surfaces |
+| `--text`, `--muted`, `--faint` | text hierarchy |
+| `--line`, `--track`, `--white-rgb` | borders, rails, subtle overlays |
+| `--cluster-*`, `--wash-*`, `--grid`, `--hair` | cockpit glow and texture |
+| `--gauge-track`, `--gauge-hub`, `--tick-*`, `--gauge-unit` | SVG gauge chrome |
+
+To add a skin:
+
+1. Copy an existing `html[data-skin="…"]{…}` block and give it a new name.
+2. Add a matching `<option>` to the `#skin` select in the top bar.
+3. Add the name to `SKINS` in the page script (used for validation and persistence).
+4. Run `make test` — `tests/test_skins.py` checks that every skin defines the full
+   token set and that component CSS contains no hard-coded accent colours.
+5. Rebuild with `./refresh.sh` or `refresh.bat`.
+
+`daylight` also sets `color-scheme: light` so native selects and scrollbars match.
 
 ### Gauge scale
 

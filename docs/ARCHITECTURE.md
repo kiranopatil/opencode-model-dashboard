@@ -135,6 +135,9 @@ Sessions whose model is no longer offered still contribute usage: they appear as
   [CUSTOMIZATION.md](CUSTOMIZATION.md#job-recommendations).
 - On `http(s)`, polls `/api/models` every 5 minutes and updates in place; on
   `file://`, it stays static.
+- Six skins are CSS token blocks keyed off `<html data-skin>`; the top-bar picker
+  persists to `localStorage`, and `?skin=<name>` deep-links a look. Switching
+  repaints the SVG gauges and gradients in place with no server round-trip.
 - No external fonts, scripts, CDNs, or analytics.
 
 ## Process manager (`run.py`)

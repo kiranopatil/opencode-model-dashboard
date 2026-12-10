@@ -128,6 +128,17 @@ Serves the checked-in `demo/snapshot.json` on **http://127.0.0.1:8766/** and
 skips the sync loop. It never calls the `opencode` CLI and never writes a PID,
 log, or snapshot file. `Ctrl+C` stops it. On Windows use `py run.py demo`.
 
+### Skins
+
+Choose a skin from the **skin** menu in the top bar. The pick is stored in the
+browser's `localStorage` and survives reloads. Add `?skin=<name>` to any dashboard
+URL (for example `http://127.0.0.1:8765/?skin=daylight`) to apply a skin without
+changing the saved preference; picking from the menu persists it again.
+
+Valid names: `cockpit`, `aurora`, `ember`, `forest`, `orchid`, `daylight`.
+Skins are client-side only — they do not touch the server, snapshot data, or
+`dashboard.html`.
+
 ### Stop / restart
 
 ```sh

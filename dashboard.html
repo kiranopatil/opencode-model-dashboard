@@ -5,31 +5,179 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenCode Model Cluster</title>
 <style>
+  /* Palette roles: `amber` is the primary accent and `cyan` the secondary one.
+     A skin only remaps these tokens, so every component rule stays shared. */
   :root{
-    --bg:#05070b; --panel:rgba(13,17,25,.82); --panel2:#0b0f16;
-    --line:rgba(160,180,210,.13); --line2:rgba(160,180,210,.22);
+    color-scheme: dark;
+    --bg:#05070b; --bg-top:#080b11; --panel:rgba(13,17,25,.82); --panel2:#0b0f16;
+    --surface:#0a0e15; --surface-2:#070a10; --ink:rgba(7,10,16,.75); --thead:rgba(11,15,22,.95);
+    --job-a:rgba(20,26,38,.9); --job-b:rgba(10,14,21,.85);
+    --line:rgba(160,180,210,.13); --line2:rgba(160,180,210,.22); --line-soft:rgba(160,180,210,.07);
+    --track:rgba(160,180,210,.13);
     --text:#eaf0fb; --muted:#8b97ad; --faint:#5b6578;
     --amber:#ffb84d; --orange:#ff8a3d; --cyan:#4fd8ff; --green:#5be08f;
     --red:#ff5c6c; --violet:#8b7cff; --pink:#ff7ab6;
+    --amber-rgb:255,184,77; --orange-rgb:255,138,61; --cyan-rgb:79,216,255;
+    --green-rgb:91,224,143; --red-rgb:255,92,108; --violet-rgb:139,124,255; --pink-rgb:255,122,182;
+    --white-rgb:255,255,255; --tick-rgb:226,235,250;
+    --accent-ink:#ffe2b0; --odo-a:#ffd79a; --odo-b:#bfe9ff;
+    --code:#b9c4d9; --code-2:#9aa6c0; --tag-ink:#aeb9d1;
+    --wash-a:rgba(255,184,77,.13); --wash-b:rgba(79,216,255,.08); --wash-c:rgba(139,124,255,.07);
+    --cluster-a:rgba(255,184,77,.10); --cluster-b:rgba(79,216,255,.07);
+    --cluster-1:#0d121b; --cluster-2:#080b11;
+    --grid:rgba(255,255,255,.02); --grid-2:rgba(255,255,255,.022);
+    --hair:rgba(255,255,255,.03); --hair-2:rgba(255,255,255,.06); --hair-3:rgba(255,255,255,.07);
+    --logo-1:#1a2130; --logo-2:#0b0f16;
+    --gauge-track:rgba(255,255,255,.07); --gauge-hub:#070a10;
+    --tick-major:rgba(226,235,250,.55); --tick-minor:rgba(226,235,250,.16); --gauge-unit:#77839a;
     --radius:20px; --shadow:0 30px 70px -35px rgba(0,0,0,.95);
+  }
+
+  /* ── skins ────────────────────────────────────────────────────────
+     Pick one in the top bar, deep-link it with ?skin=<name>, or call
+     applySkin('aurora') from the console. Stored in localStorage. */
+  html[data-skin="aurora"]{
+    --bg:#04060f; --bg-top:#070c1a; --panel:rgba(12,18,32,.82); --panel2:#080e1c;
+    --surface:#081022; --surface-2:#050a17; --ink:rgba(5,9,20,.8); --thead:rgba(9,15,29,.95);
+    --job-a:rgba(17,26,46,.9); --job-b:rgba(7,12,24,.85);
+    --line:rgba(140,180,235,.14); --line2:rgba(140,180,235,.24); --line-soft:rgba(140,180,235,.07);
+    --track:rgba(140,180,235,.14);
+    --text:#e8f2ff; --muted:#8698b8; --faint:#5a6a86;
+    --amber:#63d8ff; --orange:#4f9dff; --cyan:#a08cff; --green:#58e0a6;
+    --red:#ff6b7d; --violet:#a08cff; --pink:#7aa8ff;
+    --amber-rgb:99,216,255; --orange-rgb:79,157,255; --cyan-rgb:160,140,255; --green-rgb:88,224,166;
+    --red-rgb:255,107,125; --violet-rgb:160,140,255; --pink-rgb:122,168,255;
+    --white-rgb:180,210,255; --tick-rgb:200,225,255;
+    --accent-ink:#cdf3ff; --odo-a:#bdeaff; --odo-b:#d8cfff;
+    --code:#b7c8e6; --code-2:#9fb2d2; --tag-ink:#b3c3e0;
+    --wash-a:rgba(99,216,255,.14); --wash-b:rgba(160,140,255,.11); --wash-c:rgba(79,157,255,.09);
+    --cluster-a:rgba(99,216,255,.11); --cluster-b:rgba(160,140,255,.09);
+    --cluster-1:#0b1428; --cluster-2:#05090f;
+    --grid:rgba(180,210,255,.025); --grid-2:rgba(180,210,255,.028);
+    --hair:rgba(180,210,255,.035); --hair-2:rgba(180,210,255,.07); --hair-3:rgba(180,210,255,.08);
+    --logo-1:#132040; --logo-2:#070c18;
+    --gauge-track:rgba(180,210,255,.10); --gauge-hub:#050a17;
+    --tick-major:rgba(200,225,255,.55); --tick-minor:rgba(200,225,255,.16); --gauge-unit:#7f93b5;
+    --shadow:0 30px 70px -35px rgba(0,0,0,.95);
+  }
+
+  html[data-skin="ember"]{
+    --bg:#0b0505; --bg-top:#160a06; --panel:rgba(26,13,10,.82); --panel2:#160b08;
+    --surface:#1a0d09; --surface-2:#120705; --ink:rgba(18,8,5,.8); --thead:rgba(24,12,9,.95);
+    --job-a:rgba(40,18,12,.9); --job-b:rgba(18,8,5,.85);
+    --line:rgba(235,170,140,.14); --line2:rgba(235,170,140,.24); --line-soft:rgba(235,170,140,.07);
+    --track:rgba(235,170,140,.14);
+    --text:#fff0e9; --muted:#b89a8c; --faint:#86695d;
+    --amber:#ff8a3d; --orange:#ffb347; --cyan:#ffcf8a; --green:#7fdc9a;
+    --red:#ff5c6c; --violet:#d08cff; --pink:#ff7ab6;
+    --amber-rgb:255,138,61; --orange-rgb:255,179,71; --cyan-rgb:255,207,138; --green-rgb:127,220,154;
+    --red-rgb:255,92,108; --violet-rgb:208,140,255; --pink-rgb:255,122,182;
+    --white-rgb:255,214,190; --tick-rgb:255,225,205;
+    --accent-ink:#ffd7b8; --odo-a:#ffc98f; --odo-b:#ffe3b0;
+    --code:#e6c4b4; --code-2:#d0ac9c; --tag-ink:#e0bdae;
+    --wash-a:rgba(255,138,61,.15); --wash-b:rgba(255,92,108,.08); --wash-c:rgba(208,140,255,.07);
+    --cluster-a:rgba(255,138,61,.12); --cluster-b:rgba(255,179,71,.07);
+    --cluster-1:#241009; --cluster-2:#0c0504;
+    --grid:rgba(255,214,190,.025); --grid-2:rgba(255,214,190,.025);
+    --hair:rgba(255,214,190,.035); --hair-2:rgba(255,214,190,.07); --hair-3:rgba(255,214,190,.08);
+    --logo-1:#2a1409; --logo-2:#120705;
+    --gauge-track:rgba(255,214,190,.10); --gauge-hub:#120705;
+    --tick-major:rgba(255,225,205,.55); --tick-minor:rgba(255,225,205,.16); --gauge-unit:#a98476;
+    --shadow:0 30px 70px -35px rgba(0,0,0,.95);
+  }
+
+  html[data-skin="forest"]{
+    --bg:#030a07; --bg-top:#06130d; --panel:rgba(9,22,16,.82); --panel2:#07120d;
+    --surface:#0a1a12; --surface-2:#040d09; --ink:rgba(4,12,8,.8); --thead:rgba(8,20,14,.95);
+    --job-a:rgba(14,34,24,.9); --job-b:rgba(5,14,10,.85);
+    --line:rgba(150,235,185,.14); --line2:rgba(150,235,185,.24); --line-soft:rgba(150,235,185,.07);
+    --track:rgba(150,235,185,.14);
+    --text:#e8fff2; --muted:#8fb8a2; --faint:#5f806e;
+    --amber:#5fe0a0; --orange:#9be15d; --cyan:#4fd8c8; --green:#8bf0b0;
+    --red:#ff6b7d; --violet:#9a8cff; --pink:#ff9ecb;
+    --amber-rgb:95,224,160; --orange-rgb:155,225,93; --cyan-rgb:79,216,200; --green-rgb:139,240,176;
+    --red-rgb:255,107,125; --violet-rgb:154,140,255; --pink-rgb:255,158,203;
+    --white-rgb:190,255,215; --tick-rgb:210,255,230;
+    --accent-ink:#c8ffdf; --odo-a:#b7ffd2; --odo-b:#bdf6ec;
+    --code:#bde6cd; --code-2:#a2cbb3; --tag-ink:#b5dcc6;
+    --wash-a:rgba(95,224,160,.13); --wash-b:rgba(79,216,200,.08); --wash-c:rgba(155,225,93,.07);
+    --cluster-a:rgba(95,224,160,.11); --cluster-b:rgba(79,216,200,.08);
+    --cluster-1:#0a1a12; --cluster-2:#040a07;
+    --grid:rgba(190,255,215,.025); --grid-2:rgba(190,255,215,.025);
+    --hair:rgba(190,255,215,.035); --hair-2:rgba(190,255,215,.07); --hair-3:rgba(190,255,215,.08);
+    --logo-1:#0e2418; --logo-2:#050d09;
+    --gauge-track:rgba(190,255,215,.10); --gauge-hub:#050d09;
+    --tick-major:rgba(210,255,230,.55); --tick-minor:rgba(210,255,230,.16); --gauge-unit:#7f9e8c;
+    --shadow:0 30px 70px -35px rgba(0,0,0,.95);
+  }
+
+  html[data-skin="orchid"]{
+    --bg:#0a0610; --bg-top:#120a1c; --panel:rgba(22,13,32,.82); --panel2:#120a1c;
+    --surface:#180d24; --surface-2:#0d0614; --ink:rgba(12,6,18,.8); --thead:rgba(20,11,30,.95);
+    --job-a:rgba(36,20,52,.9); --job-b:rgba(13,7,20,.85);
+    --line:rgba(230,190,255,.14); --line2:rgba(230,190,255,.24); --line-soft:rgba(230,190,255,.07);
+    --track:rgba(230,190,255,.14);
+    --text:#f9ecff; --muted:#b39cc4; --faint:#7e6890;
+    --amber:#ff7ab6; --orange:#ff9ecb; --cyan:#a78bfa; --green:#5be0b0;
+    --red:#ff6b7d; --violet:#c084fc; --pink:#ffb3d9;
+    --amber-rgb:255,122,182; --orange-rgb:255,158,203; --cyan-rgb:167,139,250; --green-rgb:91,224,176;
+    --red-rgb:255,107,125; --violet-rgb:192,132,252; --pink-rgb:255,179,217;
+    --white-rgb:240,215,255; --tick-rgb:245,230,255;
+    --accent-ink:#ffd0e6; --odo-a:#ffc2dd; --odo-b:#d9c6ff;
+    --code:#e2c6f2; --code-2:#ccb2df; --tag-ink:#ddc3ee;
+    --wash-a:rgba(255,122,182,.13); --wash-b:rgba(167,139,250,.10); --wash-c:rgba(192,132,252,.08);
+    --cluster-a:rgba(255,122,182,.11); --cluster-b:rgba(167,139,250,.09);
+    --cluster-1:#1a0f28; --cluster-2:#08040d;
+    --grid:rgba(240,215,255,.025); --grid-2:rgba(240,215,255,.025);
+    --hair:rgba(240,215,255,.035); --hair-2:rgba(240,215,255,.07); --hair-3:rgba(240,215,255,.08);
+    --logo-1:#241334; --logo-2:#100818;
+    --gauge-track:rgba(240,215,255,.10); --gauge-hub:#100818;
+    --tick-major:rgba(245,230,255,.55); --tick-minor:rgba(245,230,255,.16); --gauge-unit:#9c82b0;
+    --shadow:0 30px 70px -35px rgba(0,0,0,.95);
+  }
+
+  html[data-skin="daylight"]{
+    color-scheme: light;
+    --bg:#eef1f6; --bg-top:#f9fbfe; --panel:rgba(255,255,255,.88); --panel2:#ffffff;
+    --surface:#ffffff; --surface-2:#f4f7fb; --ink:#ffffff; --thead:rgba(255,255,255,.96);
+    --job-a:#ffffff; --job-b:#f5f8fc;
+    --line:rgba(24,40,66,.12); --line2:rgba(24,40,66,.22); --line-soft:rgba(24,40,66,.07);
+    --track:rgba(24,40,66,.10);
+    --text:#16202f; --muted:#5b667a; --faint:#7d8799;
+    --amber:#b45309; --orange:#ea580c; --cyan:#0369a1; --green:#047857;
+    --red:#dc2626; --violet:#6d28d9; --pink:#be185d;
+    --amber-rgb:180,83,9; --orange-rgb:234,88,12; --cyan-rgb:3,105,161; --green-rgb:4,120,87;
+    --red-rgb:220,38,38; --violet-rgb:109,40,217; --pink-rgb:190,24,93;
+    --white-rgb:24,40,66; --tick-rgb:30,50,80;
+    --accent-ink:#7c3f05; --odo-a:#8a4b00; --odo-b:#075985;
+    --code:#334155; --code-2:#475569; --tag-ink:#3f4c63;
+    --wash-a:rgba(245,158,11,.16); --wash-b:rgba(14,165,233,.12); --wash-c:rgba(124,58,237,.10);
+    --cluster-a:rgba(217,119,6,.10); --cluster-b:rgba(3,105,161,.07);
+    --cluster-1:#ffffff; --cluster-2:#f1f5fb;
+    --grid:rgba(24,40,66,.05); --grid-2:rgba(24,40,66,.05);
+    --hair:rgba(24,40,66,.04); --hair-2:rgba(24,40,66,.07); --hair-3:rgba(24,40,66,.08);
+    --logo-1:#fff7ed; --logo-2:#ffedd5;
+    --gauge-track:rgba(24,40,66,.10); --gauge-hub:#ffffff;
+    --tick-major:rgba(30,50,80,.5); --tick-minor:rgba(30,50,80,.16); --gauge-unit:#5b667a;
+    --shadow:0 24px 60px -34px rgba(30,50,90,.35);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     margin:0; color:var(--text);
     background:
-      radial-gradient(1100px 560px at 50% -18%, rgba(255,184,77,.13), transparent 62%),
-      radial-gradient(900px 520px at 100% 8%, rgba(79,216,255,.08), transparent 58%),
-      radial-gradient(700px 500px at 0% 90%, rgba(139,124,255,.07), transparent 60%),
-      linear-gradient(180deg,#080b11,#05070b 42%);
+      radial-gradient(1100px 560px at 50% -18%, var(--wash-a), transparent 62%),
+      radial-gradient(900px 520px at 100% 8%, var(--wash-b), transparent 58%),
+      radial-gradient(700px 500px at 0% 90%, var(--wash-c), transparent 60%),
+      linear-gradient(180deg,var(--bg-top),var(--bg) 42%);
     background-attachment:fixed;
     font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased; padding:28px 24px 64px;
   }
   body::before{
     content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
-    background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+    background-image:linear-gradient(rgba(var(--white-rgb),.02) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(var(--white-rgb),.02) 1px,transparent 1px);
     background-size:56px 56px;
     -webkit-mask-image:radial-gradient(900px 560px at 50% 0%,#000,transparent 84%);
     mask-image:radial-gradient(900px 560px at 50% 0%,#000,transparent 84%);
@@ -40,36 +188,45 @@
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
   .brand{display:flex;align-items:center;gap:13px}
   .logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
-        background:linear-gradient(150deg,#1a2130,#0b0f16);border:1px solid rgba(255,184,77,.32);
-        box-shadow:0 0 0 1px rgba(255,184,77,.08),0 12px 30px -12px rgba(255,184,77,.55)}
+        background:linear-gradient(150deg,var(--logo-1),var(--logo-2));border:1px solid rgba(var(--amber-rgb),.32);
+        box-shadow:0 0 0 1px rgba(var(--amber-rgb),.08),0 12px 30px -12px rgba(var(--amber-rgb),.55)}
   .logo svg{display:block}
   h1{font-size:19px;margin:0;letter-spacing:-.4px;font-weight:680}
   h1 span{color:var(--muted);font-weight:460}
   .brand p{margin:1px 0 0;color:var(--faint);font-size:11.5px;letter-spacing:.02em}
   .topright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .meta-chip{font-size:10.5px;color:var(--muted);background:rgba(255,255,255,.03);
+  .meta-chip{font-size:10.5px;color:var(--muted);background:rgba(var(--white-rgb),.03);
              border:1px solid var(--line);padding:7px 10px;border-radius:9px;white-space:nowrap;
              font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
   .meta-chip b{color:var(--text);font-weight:600}
   .status-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;
-               background:rgba(91,224,143,.07);border:1px solid rgba(91,224,143,.28);color:var(--green);
+               background:rgba(var(--green-rgb),.07);border:1px solid rgba(var(--green-rgb),.28);color:var(--green);
                font-size:11px;font-weight:650;white-space:nowrap;letter-spacing:.02em}
-  .status-pill.bad{background:rgba(255,92,108,.07);border-color:rgba(255,92,108,.32);color:var(--red)}
+  .status-pill.bad{background:rgba(var(--red-rgb),.07);border-color:rgba(var(--red-rgb),.32);color:var(--red)}
+
+  /* ── skin picker ── */
+  .skin-pick{display:inline-flex;align-items:center;gap:7px;background:rgba(var(--white-rgb),.03);
+             border:1px solid var(--line);border-radius:9px;padding:3px 5px 3px 9px}
+  .skin-pick span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:650}
+  .skin-pick select{padding:4px 5px;border:none;background:transparent;font-size:11px;color:var(--muted);
+                    border-radius:6px;cursor:pointer}
+  .skin-pick select:focus{box-shadow:none;border:none}
+  @media(max-width:720px){.skin-pick span{display:none}}
   .dot{width:7px;height:7px;border-radius:50%;background:currentColor;
        box-shadow:0 0 10px currentColor;animation:pulse 2.2s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 
   /* ── cockpit cluster ── */
-  .cluster{position:relative;overflow:hidden;border-radius:26px;border:1px solid rgba(255,255,255,.09);
+  .cluster{position:relative;overflow:hidden;border-radius:26px;border:1px solid rgba(var(--white-rgb),.09);
            background:
-             radial-gradient(700px 320px at 50% -25%, rgba(255,184,77,.10), transparent 68%),
-             radial-gradient(500px 260px at 100% 120%, rgba(79,216,255,.07), transparent 70%),
-             linear-gradient(180deg,#0d121b,#080b11);
-           box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06);
+             radial-gradient(700px 320px at 50% -25%, var(--cluster-a), transparent 68%),
+             radial-gradient(500px 260px at 100% 120%, var(--cluster-b), transparent 70%),
+             linear-gradient(180deg,var(--cluster-1),var(--cluster-2));
+           box-shadow:var(--shadow),inset 0 1px 0 rgba(var(--white-rgb),.06);
            padding:20px 24px 18px;margin-bottom:16px}
   .cluster::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-           background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
-                            linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+           background-image:linear-gradient(rgba(var(--white-rgb),.022) 1px,transparent 1px),
+                            linear-gradient(90deg,rgba(var(--white-rgb),.022) 1px,transparent 1px);
            background-size:20px 20px;
            -webkit-mask-image:radial-gradient(85% 75% at 50% 45%,#000,transparent);
            mask-image:radial-gradient(85% 75% at 50% 45%,#000,transparent)}
@@ -99,14 +256,14 @@
   .gauge.big .gauge-label{color:var(--muted);font-size:10px}
 
   .odometer{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:14px}
-  .odo-item{position:relative;overflow:hidden;background:linear-gradient(180deg,#0a0e15,#070a10);
-            border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:9px 12px}
+  .odo-item{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--surface),var(--surface-2));
+            border:1px solid rgba(var(--white-rgb),.07);border-radius:11px;padding:9px 12px}
   .odo-item::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;
-            background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
+            background:linear-gradient(90deg,transparent,rgba(var(--white-rgb),.16),transparent)}
   .odo-k{display:block;font-size:8.5px;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;font-weight:650}
   .odo-v{display:block;margin-top:3px;font:650 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
-         color:#ffd79a;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(255,184,77,.35)}
-  .odo-item:nth-child(even) .odo-v{color:#bfe9ff;text-shadow:0 0 16px rgba(79,216,255,.32)}
+         color:var(--odo-a);font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(var(--amber-rgb),.35)}
+  .odo-item:nth-child(even) .odo-v{color:var(--odo-b);text-shadow:0 0 16px rgba(var(--cyan-rgb),.32)}
 
   /* ── layout ── */
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
@@ -118,16 +275,16 @@
   .count{color:var(--muted);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
 
   .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 19px 13px}
-  input,select{background:rgba(7,10,16,.75);color:var(--text);border:1px solid var(--line);border-radius:10px;
+  input,select{background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:10px;
                padding:9px 12px;font:inherit;font-size:12.5px;outline:none;transition:border-color .15s,box-shadow .15s}
-  input:focus,select:focus{border-color:rgba(255,184,77,.6);box-shadow:0 0 0 3px rgba(255,184,77,.12)}
+  input:focus,select:focus{border-color:rgba(var(--amber-rgb),.6);box-shadow:0 0 0 3px rgba(var(--amber-rgb),.12)}
   input[type=search]{min-width:210px;flex:1;max-width:330px}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  .chip{background:rgba(var(--white-rgb),.03);border:1px solid var(--line);color:var(--muted);border-radius:999px;
         padding:7px 13px;cursor:pointer;font-size:11.5px;transition:all .15s}
   .chip:hover{color:var(--text);border-color:var(--line2)}
-  .chip.on{background:rgba(255,184,77,.13);border-color:rgba(255,184,77,.6);color:#ffe2b0;
-           box-shadow:0 0 0 3px rgba(255,184,77,.08)}
+  .chip.on{background:rgba(var(--amber-rgb),.13);border-color:rgba(var(--amber-rgb),.6);color:var(--accent-ink);
+           box-shadow:0 0 0 3px rgba(var(--amber-rgb),.08)}
   .toolbar .count{margin-left:auto}
 
   /* ── table ── */
@@ -142,19 +299,19 @@
   thead th:nth-child(7){width:12%}
   thead th{position:sticky;top:0;z-index:1;text-align:left;color:var(--faint);font-size:9.5px;font-weight:650;
            text-transform:uppercase;letter-spacing:.1em;padding:11px 15px;border-top:1px solid var(--line);
-           border-bottom:1px solid var(--line);background:rgba(11,15,22,.95);white-space:nowrap}
+           border-bottom:1px solid var(--line);background:var(--thead);white-space:nowrap}
   thead th.right{text-align:right}
-  tbody td{padding:12px 15px;border-bottom:1px solid rgba(160,180,210,.07);vertical-align:middle}
+  tbody td{padding:12px 15px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
   tbody tr:last-child td{border-bottom:none}
   tbody tr{transition:background .12s}
-  tbody tr:hover{background:rgba(255,184,77,.045)}
+  tbody tr:hover{background:rgba(var(--amber-rgb),.045)}
   tbody tr.unavailable{opacity:.48}
   tbody tr.unavailable .avatar{filter:grayscale(1)}
 
   .model{display:flex;align-items:center;gap:11px;min-width:0}
   .avatar{width:35px;height:35px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;
           font-size:12px;font-weight:700;background:var(--pc,var(--violet));
-          box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 6px 18px -9px var(--pc,var(--violet))}
+          box-shadow:inset 0 0 0 1px rgba(var(--white-rgb),.2),0 6px 18px -9px var(--pc,var(--violet))}
   .model-name{font-weight:640;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .model-body{min-width:0;overflow:hidden}
   .model-id{display:flex;align-items:center;gap:5px;margin-top:2px;
@@ -168,20 +325,20 @@
   .cell-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   .stat{font-size:13px;font-weight:600;letter-spacing:-.2px}
   .hint{font-size:10px;color:var(--faint);margin-top:1px;white-space:nowrap}
-  .bar{height:5px;border-radius:99px;background:rgba(160,180,210,.13);overflow:hidden;margin-top:5px;min-width:86px}
+  .bar{height:5px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:5px;min-width:86px}
   .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--green))}
   .bar.usage>i{background:linear-gradient(90deg,var(--amber),var(--orange))}
 
   .pill{display:inline-block;font-size:9px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;
         padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-  .pill.active{color:var(--green);border-color:rgba(91,224,143,.34);background:rgba(91,224,143,.07)}
-  .pill.beta{color:var(--amber);border-color:rgba(255,184,77,.34);background:rgba(255,184,77,.07)}
-  .pill.unavailable{color:var(--faint);border-color:var(--line);background:rgba(160,180,210,.05)}
-  .pill.free{color:var(--green);border-color:rgba(91,224,143,.3);background:rgba(91,224,143,.06);text-transform:none;font-size:10px}
+  .pill.active{color:var(--green);border-color:rgba(var(--green-rgb),.34);background:rgba(var(--green-rgb),.07)}
+  .pill.beta{color:var(--amber);border-color:rgba(var(--amber-rgb),.34);background:rgba(var(--amber-rgb),.07)}
+  .pill.unavailable{color:var(--faint);border-color:var(--line);background:var(--hair)}
+  .pill.free{color:var(--green);border-color:rgba(var(--green-rgb),.3);background:rgba(var(--green-rgb),.06);text-transform:none;font-size:10px}
   .cost{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
   .tags{display:flex;gap:4px;flex-wrap:wrap}
-  .tag{font-size:9.5px;color:#aeb9d1;border:1px solid var(--line);border-radius:6px;padding:2px 6px;
-       background:rgba(255,255,255,.02);white-space:nowrap}
+  .tag{font-size:9.5px;color:var(--tag-ink);border:1px solid var(--line);border-radius:6px;padding:2px 6px;
+       background:rgba(var(--white-rgb),.02);white-space:nowrap}
   .dash{color:var(--faint)}
   .empty{padding:48px;text-align:center;color:var(--faint)}
 
@@ -189,24 +346,24 @@
   .jobs{margin-bottom:16px;padding-bottom:2px}
   .jobs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px;padding:2px 18px 16px}
   .job{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;
-       background:linear-gradient(165deg,rgba(20,26,38,.9),rgba(10,14,21,.85));
+       background:linear-gradient(165deg,var(--job-a),var(--job-b));
        padding:13px 14px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
-  .job:hover{border-color:rgba(255,184,77,.5);transform:translateY(-2px);
-             box-shadow:0 14px 30px -20px rgba(255,184,77,.75)}
+  .job:hover{border-color:rgba(var(--amber-rgb),.5);transform:translateY(-2px);
+             box-shadow:0 14px 30px -20px rgba(var(--amber-rgb),.75)}
   .job::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.1;
               background:radial-gradient(130px 74px at 100% 0%,var(--jc,var(--amber)),transparent 72%)}
   .job-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
   .job-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;
-           color:var(--jc,var(--amber));border:1px solid var(--line);background:rgba(255,255,255,.03)}
+           color:var(--jc,var(--amber));border:1px solid var(--line);background:rgba(var(--white-rgb),.03)}
   .job-title{font-size:11.5px;font-weight:650;letter-spacing:-.1px;color:var(--text)}
   .job-pick{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .job-name{font-size:12.5px;font-weight:660;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .job-fit{font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);
-           border:1px solid rgba(255,184,77,.35);background:rgba(255,184,77,.08);
+           border:1px solid rgba(var(--amber-rgb),.35);background:rgba(var(--amber-rgb),.08);
            border-radius:999px;padding:2px 6px;flex:none;font-weight:700}
   .job-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
   .job-tag{font-size:8.5px;color:var(--muted);border:1px solid var(--line);border-radius:5px;
-           padding:1px 5px;background:rgba(255,255,255,.02)}
+           padding:1px 5px;background:rgba(var(--white-rgb),.02)}
   .job-alt{margin-top:8px;font-size:9.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* ── sidebar ── */
@@ -222,12 +379,12 @@
   .leader-rank{width:16px;flex:none;text-align:center;font-size:10px;color:var(--faint);font-weight:700;font-variant-numeric:tabular-nums}
   .leader-main{flex:1;min-width:0}
   .leader-name{display:block;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
-  .leader-track{display:block;height:5px;border-radius:99px;background:rgba(160,180,210,.13);overflow:hidden}
+  .leader-track{display:block;height:5px;border-radius:99px;background:var(--track);overflow:hidden}
   .leader-track>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--orange))}
   .leader-val{flex:none;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
   .side-empty{color:var(--faint);font-size:11.5px;text-align:center;padding:14px 0}
 
-  .mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(160,180,210,.12);margin-bottom:12px}
+  .mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--track);margin-bottom:12px}
   .mix>span{height:100%;min-width:2px}
   .legend{display:flex;flex-direction:column;gap:7px}
   .legend-item{display:flex;align-items:center;gap:8px;font-size:11px}
@@ -239,21 +396,21 @@
   .donut-row{display:flex;align-items:center;gap:18px}
   .donut{position:relative;width:104px;height:104px;border-radius:50%;flex:none;
          background:conic-gradient(var(--amber) 0deg 360deg)}
-  .donut::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#0a0e15;
+  .donut::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--surface);
                 box-shadow:inset 0 0 0 1px var(--line)}
   .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
-  .donut-center b{font-size:20px;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:#ffd79a}
+  .donut-center b{font-size:20px;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--odo-a)}
   .donut-center small{font-size:8.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
   .donut-row .legend{flex:1;min-width:0}
 
   .about p{margin:0;color:var(--muted);font-size:11.5px;line-height:1.65}
   .about b{color:var(--text);font-weight:600}
-  .about code{font:10px ui-monospace,SFMono-Regular,Menlo,monospace;color:#b9c4d9;
-              background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .about code{font:10px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--code);
+              background:rgba(var(--white-rgb),.04);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 
   footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--faint);
          font-size:10px;margin-top:16px}
-  footer code{font:9.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9aa6c0}
+  footer code{font:9.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--code-2)}
 
   @media(max-width:1080px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}}
   @media(max-width:820px){
@@ -280,9 +437,9 @@
     <div class="brand">
       <div class="logo">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M4 17a8 8 0 1 1 16 0" stroke="#ffb84d" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M12 17l4.2-5.4" stroke="#4fd8ff" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="12" cy="17" r="2" fill="#ffb84d"/>
+          <path d="M4 17a8 8 0 1 1 16 0" style="stroke:var(--amber)" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M12 17l4.2-5.4" style="stroke:var(--cyan)" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="17" r="2" style="fill:var(--amber)"/>
         </svg>
       </div>
       <div>
@@ -293,6 +450,17 @@
     <div class="topright">
       <span class="meta-chip">ver <b id="version"></b></span>
       <span class="meta-chip">upd <b id="generated"></b></span>
+      <label class="skin-pick" title="Dashboard skin (saved in this browser)">
+        <span>skin</span>
+        <select id="skin" aria-label="Dashboard skin">
+          <option value="cockpit">Cockpit</option>
+          <option value="aurora">Aurora</option>
+          <option value="ember">Ember</option>
+          <option value="forest">Forest</option>
+          <option value="orchid">Orchid</option>
+          <option value="daylight">Daylight</option>
+        </select>
+      </label>
       <span class="status-pill" id="syncState"><span class="dot"></span><span id="syncText">File mode</span></span>
     </div>
   </header>
@@ -391,7 +559,7 @@
   </footer>
 </div>
 
-<script id="data" type="application/json">{"generated":"2026-12-10T09:58:14+00:00","version":"opencode v2.4.2","directory":"/home/admin","models":[{"id":"opencode/subq-savant-1.4-free","provider":"opencode","name":"SubQ Savant 1.4 Free","context":4194304,"output":4194304,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text","image","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","high","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796342400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/hy4-flash-free","provider":"opencode","name":"Hy4 flash Free","context":1048576,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","high"],"costIn":0,"costOut":0,"cacheRead":0,"released":1794787200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/muse-ember-1.1-free","provider":"opencode","name":"Muse Ember 1.1 Free","context":1048576,"output":270000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","video","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796688000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/nemotron-3.5-super-vl-free","provider":"opencode","name":"Nemotron 3.5 Super VL Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","minimal","low","medium","high","xhigh"],"costIn":0,"costOut":0,"cacheRead":0,"released":1792022400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/seaglass-alpha-free","provider":"opencode","name":"Seaglass Alpha Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1795651200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/tidepool-alpha-free","provider":"opencode","name":"Tidepool Alpha Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1794960000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/tinsel-alpha-free","provider":"opencode","name":"Tinsel Alpha Free","context":1048576,"output":524288,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","video","audio","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796342400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/flint-v1.1-free","provider":"opencode","name":"Flint 1.1 Free","context":262144,"output":262144,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1796774400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/iceman-free","provider":"opencode","name":"Iceman Free","context":262144,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1793923200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/nemotron-3.5-lightning-free","provider":"opencode","name":"Nemotron 3.5 Lightning Free","context":262144,"output":262144,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1786406400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/big-pickle","provider":"opencode","name":"Big Pickle","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1760659200000,"usage":{"input":2115734,"output":293528,"reasoning":291170,"cacheRead":56906240,"cacheWrite":0,"cost":0.00452,"sessions":13,"lastUsed":1796664757186,"total":2700432}},{"id":"opencode/deepseek-v4.1-flash-free","provider":"opencode","name":"DeepSeek V4.1 Flash Free","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","high","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1792195200000,"usage":{"input":2472300,"output":450262,"reasoning":484871,"cacheRead":104001664,"cacheWrite":0,"cost":0.003274,"sessions":9,"lastUsed":1796896685925,"total":3407433}},{"id":"opencode/mimo-v2.6-flash-free","provider":"opencode","name":"MiMo-V2.6-Flash Free","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","audio","video"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1790035200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/openai/gpt-oss-120b","provider":"groq","name":"GPT OSS 120B","context":131072,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.33,"costOut":0.71,"cacheRead":0.17,"released":1754352000000,"usage":{"input":505,"output":14,"reasoning":19,"cacheRead":0,"cacheWrite":0,"cost":9.6e-05,"sessions":1,"lastUsed":1795689062203,"total":538}},{"id":"groq/openai/gpt-oss-20b","provider":"groq","name":"GPT OSS 20B","context":131072,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.17,"costOut":0.36,"cacheRead":0.09,"released":1754352000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/openai/gpt-oss-safeguard-20b","provider":"groq","name":"Safety GPT OSS 20B","context":131072,"output":65536,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.17,"costOut":0.36,"cacheRead":0.09,"released":1761696000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/qwen/qwen3.8-27b","provider":"groq","name":"Qwen3.8 27B","context":131072,"output":16384,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","low","medium","high"],"costIn":0.8,"costOut":4,"cacheRead":0,"released":1786665600000,"usage":{"input":6621,"output":40,"reasoning":24,"cacheRead":0,"cacheWrite":0,"cost":0.005553,"sessions":1,"lastUsed":1795104642258,"total":6685}},{"id":"groq/allam-2-7b","provider":"groq","name":"ALLaM-2-7b","context":4096,"output":4096,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1737590400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/meta-llama/llama-prompt-guard-2-22m","provider":"groq","name":"Llama Prompt Guard 2 22M","context":512,"output":512,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0.03,"costOut":0.03,"cacheRead":0,"released":1745884800000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/meta-llama/llama-prompt-guard-2-86m","provider":"groq","name":"Prompt Guard 2 86M","context":512,"output":512,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0.04,"costOut":0.04,"cacheRead":0,"released":1745884800000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"explabs/gpt-6-luna","provider":"explabs","name":"gpt-6-luna","context":0,"output":0,"status":"unavailable","enabled":false,"available":false,"type":"chat","input":[],"outputTypes":[],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":0,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":3,"lastUsed":1795800743364,"total":0}},{"id":"ollama/gemma3:1b","provider":"ollama","name":"gemma3:1b","context":0,"output":0,"status":"unavailable","enabled":false,"available":false,"type":"chat","input":[],"outputTypes":[],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":0,"usage":{"input":470,"output":2,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":1,"lastUsed":1796824603698,"total":472}}],"usage":{"input":4595630,"output":743846,"reasoning":776084,"cacheRead":160907904,"cacheWrite":0,"cost":0.013443,"sessions":28,"lastUsed":1796896685925,"total":6115560},"availableTokens":12401600,"sessionCount":28,"usedModels":5,"syncSeconds":300}</script>
+<script id="data" type="application/json">{"generated":"2026-12-10T10:58:08+00:00","version":"opencode v2.4.2","directory":"/home/admin","models":[{"id":"opencode/subq-savant-1.4-free","provider":"opencode","name":"SubQ Savant 1.4 Free","context":4194304,"output":4194304,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text","image","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","high","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796342400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/hy4-flash-free","provider":"opencode","name":"Hy4 flash Free","context":1048576,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","high"],"costIn":0,"costOut":0,"cacheRead":0,"released":1794787200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/muse-ember-1.1-free","provider":"opencode","name":"Muse Ember 1.1 Free","context":1048576,"output":270000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","video","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796688000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/nemotron-3.5-super-vl-free","provider":"opencode","name":"Nemotron 3.5 Super VL Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","minimal","low","medium","high","xhigh"],"costIn":0,"costOut":0,"cacheRead":0,"released":1792022400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/seaglass-alpha-free","provider":"opencode","name":"Seaglass Alpha Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1795651200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/tidepool-alpha-free","provider":"opencode","name":"Tidepool Alpha Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1794960000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/tinsel-alpha-free","provider":"opencode","name":"Tinsel Alpha Free","context":1048576,"output":524288,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","video","audio","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796342400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/flint-v1.1-free","provider":"opencode","name":"Flint 1.1 Free","context":262144,"output":262144,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1796774400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/iceman-free","provider":"opencode","name":"Iceman Free","context":262144,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1793923200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/nemotron-3.5-lightning-free","provider":"opencode","name":"Nemotron 3.5 Lightning Free","context":262144,"output":262144,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1786406400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/big-pickle","provider":"opencode","name":"Big Pickle","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1760659200000,"usage":{"input":2115734,"output":293528,"reasoning":291170,"cacheRead":56906240,"cacheWrite":0,"cost":0.00452,"sessions":13,"lastUsed":1796664757186,"total":2700432}},{"id":"opencode/deepseek-v4.1-flash-free","provider":"opencode","name":"DeepSeek V4.1 Flash Free","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","high","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1792195200000,"usage":{"input":2648686,"output":476901,"reasoning":546226,"cacheRead":119450880,"cacheWrite":0,"cost":0.003274,"sessions":10,"lastUsed":1796900229844,"total":3671813}},{"id":"opencode/mimo-v2.6-flash-free","provider":"opencode","name":"MiMo-V2.6-Flash Free","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","audio","video"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1790035200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/openai/gpt-oss-120b","provider":"groq","name":"GPT OSS 120B","context":131072,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.33,"costOut":0.71,"cacheRead":0.17,"released":1754352000000,"usage":{"input":505,"output":14,"reasoning":19,"cacheRead":0,"cacheWrite":0,"cost":9.6e-05,"sessions":1,"lastUsed":1795689062203,"total":538}},{"id":"groq/openai/gpt-oss-20b","provider":"groq","name":"GPT OSS 20B","context":131072,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.17,"costOut":0.36,"cacheRead":0.09,"released":1754352000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/openai/gpt-oss-safeguard-20b","provider":"groq","name":"Safety GPT OSS 20B","context":131072,"output":65536,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.17,"costOut":0.36,"cacheRead":0.09,"released":1761696000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/qwen/qwen3.8-27b","provider":"groq","name":"Qwen3.8 27B","context":131072,"output":16384,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","low","medium","high"],"costIn":0.8,"costOut":4,"cacheRead":0,"released":1786665600000,"usage":{"input":6621,"output":40,"reasoning":24,"cacheRead":0,"cacheWrite":0,"cost":0.005553,"sessions":1,"lastUsed":1795104642258,"total":6685}},{"id":"groq/allam-2-7b","provider":"groq","name":"ALLaM-2-7b","context":4096,"output":4096,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1737590400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/meta-llama/llama-prompt-guard-2-22m","provider":"groq","name":"Llama Prompt Guard 2 22M","context":512,"output":512,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0.03,"costOut":0.03,"cacheRead":0,"released":1745884800000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/meta-llama/llama-prompt-guard-2-86m","provider":"groq","name":"Prompt Guard 2 86M","context":512,"output":512,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0.04,"costOut":0.04,"cacheRead":0,"released":1745884800000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"explabs/gpt-6-luna","provider":"explabs","name":"gpt-6-luna","context":0,"output":0,"status":"unavailable","enabled":false,"available":false,"type":"chat","input":[],"outputTypes":[],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":0,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":3,"lastUsed":1795800743364,"total":0}}],"usage":{"input":4771546,"output":770483,"reasoning":837439,"cacheRead":176357120,"cacheWrite":0,"cost":0.013443,"sessions":28,"lastUsed":1796900229844,"total":6379468},"availableTokens":12401600,"sessionCount":28,"usedModels":4,"syncSeconds":300}</script>
 <script>
 let data = JSON.parse(document.getElementById('data').textContent);
 let models = data.models;
@@ -404,7 +572,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const pct = (a,b) => b ? Math.max(1, Math.round(100 * a / b)) : 0;
 
 const PROV = { opencode:'#8b7cff', groq:'#ff7ab6', explabs:'#f7bd5b', anthropic:'#f7bd5b', openai:'#5be08f', google:'#5ea8ff' };
-const provColor = p => PROV[p] || '#4fd8ff';
+const cssVar = (name, fallback) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+const provColor = p => PROV[p] || cssVar('--cyan', '#4fd8ff');
 const initials = n => String(n).split(/[\s\-_/]+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase() || '?';
 
 /* ── analog gauge ─────────────────────────────────────────── */
@@ -424,7 +594,7 @@ function niceMax(v){
 }
 function gauge(o){
   const size = o.size || 200, value = o.value || 0, max = o.max || 1;
-  const color = o.color || '#ffb84d';
+  const color = o.color || cssVar('--amber', '#ffb84d');
   const cx = size/2, cy = size/2;
   const arcR = size*0.35, thick = size*0.05;
   const start = 135, sweep = 270;
@@ -439,7 +609,7 @@ function gauge(o){
     const r2 = r1 + (major ? size*0.044 : size*0.026);
     const p1 = polar(cx,cy,r1,a), p2 = polar(cx,cy,r2,a);
     ticks += `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}"
-      stroke="${major ? 'rgba(226,235,250,.55)' : 'rgba(226,235,250,.16)'}"
+      style="stroke:${major ? 'var(--tick-major)' : 'var(--tick-minor)'}"
       stroke-width="${major ? 1.5 : 1}" stroke-linecap="round"/>`;
   }
 
@@ -455,18 +625,18 @@ function gauge(o){
       </defs>
       ${ticks}
       <path d="${arcPath(cx,cy,arcR,start,start+sweep)}" fill="none"
-            stroke="rgba(255,255,255,.07)" stroke-width="${thick}" stroke-linecap="round"/>
+            style="stroke:var(--gauge-track)" stroke-width="${thick}" stroke-linecap="round"/>
       ${frac > 0 ? `<path d="${arcPath(cx,cy,arcR,start,endA)}" fill="none" stroke="url(#${gid})"
             stroke-width="${thick}" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${color})"/>` : ''}
       <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${color}"
             stroke-width="${size*0.011}" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${color})"/>
-      <circle cx="${cx}" cy="${cy}" r="${size*0.03}" fill="#070a10" stroke="${color}" stroke-width="${size*0.011}"/>
+      <circle cx="${cx}" cy="${cy}" r="${size*0.03}" style="fill:var(--gauge-hub)" stroke="${color}" stroke-width="${size*0.011}"/>
       <rect x="${cx-size*0.2}" y="${cy+size*0.10}" width="${size*0.4}" height="${size*0.185}"
-            rx="${size*0.03}" fill="#070a10" stroke="rgba(255,255,255,.06)"/>
+            rx="${size*0.03}" style="fill:var(--gauge-hub);stroke:var(--hair-2)"/>
       <text x="${cx}" y="${valueY}" text-anchor="middle" fill="${color}"
             font-family="ui-monospace,SFMono-Regular,Menlo,monospace"
             font-size="${size*0.105}" font-weight="700" letter-spacing="-0.5">${esc(o.display)}</text>
-      <text x="${cx}" y="${cy+size*0.262}" text-anchor="middle" fill="#77839a"
+      <text x="${cx}" y="${cy+size*0.262}" text-anchor="middle" style="fill:var(--gauge-unit)"
             font-family="ui-monospace,monospace" font-size="${size*0.031}"
             letter-spacing="1.2">${esc(o.unit)}</text>
     </svg>
@@ -491,11 +661,11 @@ function buildCluster(){
 
   document.getElementById('gauges').innerHTML =
     gauge({ id:'models', value:avail.length, max:Math.max(models.length,1), display:String(avail.length),
-            unit:'ONLINE', label:'Models', color:'#4fd8ff', size:198 }) +
+            unit:'ONLINE', label:'Models', color:cssVar('--cyan','#4fd8ff'), size:198 }) +
     gauge({ id:'tokens', value:totalTokens, max:niceMax(totalTokens), display:compact(totalTokens),
-            unit:'TOKENS', label:'Token burn', color:'#ffb84d', size:256 }) +
+            unit:'TOKENS', label:'Token burn', color:cssVar('--amber','#ffb84d'), size:256 }) +
     gauge({ id:'cache', value:cacheHit, max:100, display:Math.round(cacheHit) + '%',
-            unit:'CACHE HIT', label:'Prompt cache', color:'#5be08f', size:198 });
+            unit:'CACHE HIT', label:'Prompt cache', color:cssVar('--green','#5be08f'), size:198 });
 
   const tiles = [
     ['Capacity', compact(cap)],
@@ -626,7 +796,7 @@ function buildSide(){
   ];
   const sum = parts.reduce((s,p) => s + p[1], 0);
   const mix = sum ? parts.map(([,v,c]) => `<span style="width:${(100*v/sum).toFixed(2)}%;background:${c}"></span>`).join('')
-                  : '<span style="width:100%;background:rgba(160,180,210,.14)"></span>';
+                  : '<span style="width:100%;background:var(--track)"></span>';
   const mixLegend = parts.map(([name,v,c]) =>
     `<div class="legend-item"><span class="sw" style="background:${c}"></span>
        <span class="lg-name">${name}</span>
@@ -847,6 +1017,37 @@ buildSide();
 buildJobs();
 buildChips();
 render();
+
+/* ── skins ────────────────────────────────────────────────── */
+const SKIN_KEY = 'opencode-dashboard.skin';
+const SKINS = ['cockpit', 'aurora', 'ember', 'forest', 'orchid', 'daylight'];
+const skinEl = document.getElementById('skin');
+function applySkin(name, persist){
+  const skin = SKINS.includes(name) ? name : 'cockpit';
+  document.documentElement.dataset.skin = skin;
+  if (skinEl) skinEl.value = skin;
+  if (persist){
+    try { localStorage.setItem(SKIN_KEY, skin); } catch(e){}
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('skin', skin);
+      history.replaceState(null, '', url);
+    } catch(e){}
+  }
+  sideKey = '';              // force the sidebar gradients to repaint
+  buildCluster();
+  buildSide();
+  buildJobs();
+  render();
+}
+if (skinEl) skinEl.addEventListener('change', () => applySkin(skinEl.value, true));
+(function initSkin(){
+  let stored = null;
+  try { stored = localStorage.getItem(SKIN_KEY); } catch(e){}
+  const wanted = new URLSearchParams(location.search).get('skin') || stored || 'cockpit';
+  applySkin(wanted, false);
+})();
+
 if(/^https?:$/.test(location.protocol)){
   sync();
   setInterval(sync, SYNC_MS);
