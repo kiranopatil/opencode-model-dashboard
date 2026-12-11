@@ -42,6 +42,8 @@ REQUIRED_IDS = [
     "syncText",
     "footerCount",
     "skin",
+    "layout",
+    "layoutName",
 ]
 
 REQUIRED_SNIPPETS = [
@@ -52,6 +54,8 @@ REQUIRED_SNIPPETS = [
     'id="data"',
     'html[data-skin="aurora"]',
     "applySkin(",
+    'html[data-layout="terminal"]',
+    "applyLayout(",
 ]
 
 errors = []

@@ -255,6 +255,51 @@
                text-transform:uppercase;color:var(--faint);font-weight:650}
   .gauge.big .gauge-label{color:var(--muted);font-size:10px}
 
+
+  /* ── alternate gauge layouts ─────────────────────────────── */
+  .gauges.layout-meters, .gauges.layout-rings, .gauges.layout-compact{
+          display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+          gap:12px;align-items:stretch;padding:12px 2px 4px}
+  .meter,.ring-card,.stat-card{position:relative;overflow:hidden;border:1px solid var(--line);
+          border-radius:14px;padding:14px 16px 12px;
+          background:linear-gradient(165deg,var(--job-a),var(--job-b))}
+  .meter::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;
+          background:radial-gradient(150px 80px at 100% 0%,var(--mc,var(--amber)),transparent 72%)}
+  .meter-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .meter-label,.ring-label,.stat-k{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+          color:var(--faint);font-weight:650}
+  .meter-unit{font:9px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;color:var(--faint)}
+  .meter-val{margin:10px 0 9px;font:700 30px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+          letter-spacing:-1px;color:var(--mc,var(--amber));font-variant-numeric:tabular-nums;
+          text-shadow:0 0 18px var(--mc,var(--amber))}
+  .meter-bar{height:9px;border-radius:99px;background:var(--track);overflow:hidden}
+  .meter-bar>i{display:block;height:100%;border-radius:99px;background:var(--mc,var(--amber))}
+  .meter-scale{display:flex;justify-content:space-between;gap:8px;margin-top:5px;
+          font:8.5px ui-monospace,monospace;color:var(--faint)}
+  .meter-scale span:last-child{color:var(--muted)}
+  .ring-card{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .ring-card svg{width:min(150px,100%);height:auto;display:block}
+  .ring-track{stroke:var(--gauge-track)}
+  .ring-val{font:700 22px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.5px}
+  .ring-unit{font:8px ui-monospace,monospace;letter-spacing:1.2px;fill:var(--gauge-unit)}
+  .stat-v{margin:8px 0 4px;font:700 34px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+          letter-spacing:-1.5px;color:var(--sc,var(--amber));font-variant-numeric:tabular-nums}
+  .stat-v small{font-size:11px;letter-spacing:.1em;color:var(--faint);margin-left:6px;font-weight:600}
+  .stat-h{font:10px ui-monospace,monospace;color:var(--muted)}
+  .gauges.layout-terminal{display:block;padding:8px 0 2px}
+  .term{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+        padding:14px 16px;font:12px/1.95 ui-monospace,SFMono-Regular,Menlo,monospace;
+        color:var(--muted);overflow-x:auto;box-shadow:inset 0 0 0 1px rgba(var(--green-rgb),.05)}
+  .term-line{white-space:pre}
+  .term-k{color:var(--faint)}
+  .term-v{color:var(--text);font-weight:700}
+  .term-prompt{color:var(--green);font-weight:700}
+  .term-dim{color:var(--faint);font-size:11px;white-space:pre-wrap}
+  .term-cursor{color:var(--amber);animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media(prefers-reduced-motion:reduce){.term-cursor{animation:none}}
+  html[data-layout="terminal"] .odometer{display:none}
+
   .odometer{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:14px}
   .odo-item{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--surface),var(--surface-2));
             border:1px solid rgba(var(--white-rgb),.07);border-radius:11px;padding:9px 12px}
@@ -461,6 +506,16 @@
           <option value="daylight">Daylight</option>
         </select>
       </label>
+      <label class="skin-pick" title="Gauge layout (saved in this browser)">
+        <span>layout</span>
+        <select id="layout" aria-label="Gauge layout">
+          <option value="cockpit">Dials</option>
+          <option value="meters">Meters</option>
+          <option value="rings">Rings</option>
+          <option value="terminal">Terminal</option>
+          <option value="compact">Compact</option>
+        </select>
+      </label>
       <span class="status-pill" id="syncState"><span class="dot"></span><span id="syncText">File mode</span></span>
     </div>
   </header>
@@ -469,7 +524,7 @@
     <div class="cluster-head">
       <div>
         <span class="eyebrow">Live telemetry</span>
-        <h2>Model cluster <em>· cockpit</em></h2>
+        <h2>Model cluster <em id="layoutName">· cockpit</em></h2>
       </div>
       <div class="cluster-right">
         <div class="indicator-row" id="indicators"></div>
@@ -559,7 +614,7 @@
   </footer>
 </div>
 
-<script id="data" type="application/json">{"generated":"2026-12-10T10:58:08+00:00","version":"opencode v2.4.2","directory":"/home/admin","models":[{"id":"opencode/subq-savant-1.4-free","provider":"opencode","name":"SubQ Savant 1.4 Free","context":4194304,"output":4194304,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text","image","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","high","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796342400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/hy4-flash-free","provider":"opencode","name":"Hy4 flash Free","context":1048576,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","high"],"costIn":0,"costOut":0,"cacheRead":0,"released":1794787200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/muse-ember-1.1-free","provider":"opencode","name":"Muse Ember 1.1 Free","context":1048576,"output":270000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","video","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796688000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/nemotron-3.5-super-vl-free","provider":"opencode","name":"Nemotron 3.5 Super VL Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","minimal","low","medium","high","xhigh"],"costIn":0,"costOut":0,"cacheRead":0,"released":1792022400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/seaglass-alpha-free","provider":"opencode","name":"Seaglass Alpha Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1795651200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/tidepool-alpha-free","provider":"opencode","name":"Tidepool Alpha Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1794960000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/tinsel-alpha-free","provider":"opencode","name":"Tinsel Alpha Free","context":1048576,"output":524288,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","video","audio","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796342400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/flint-v1.1-free","provider":"opencode","name":"Flint 1.1 Free","context":262144,"output":262144,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1796774400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/iceman-free","provider":"opencode","name":"Iceman Free","context":262144,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1793923200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/nemotron-3.5-lightning-free","provider":"opencode","name":"Nemotron 3.5 Lightning Free","context":262144,"output":262144,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1786406400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/big-pickle","provider":"opencode","name":"Big Pickle","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1760659200000,"usage":{"input":2115734,"output":293528,"reasoning":291170,"cacheRead":56906240,"cacheWrite":0,"cost":0.00452,"sessions":13,"lastUsed":1796664757186,"total":2700432}},{"id":"opencode/deepseek-v4.1-flash-free","provider":"opencode","name":"DeepSeek V4.1 Flash Free","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","high","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1792195200000,"usage":{"input":2648686,"output":476901,"reasoning":546226,"cacheRead":119450880,"cacheWrite":0,"cost":0.003274,"sessions":10,"lastUsed":1796900229844,"total":3671813}},{"id":"opencode/mimo-v2.6-flash-free","provider":"opencode","name":"MiMo-V2.6-Flash Free","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","audio","video"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1790035200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/openai/gpt-oss-120b","provider":"groq","name":"GPT OSS 120B","context":131072,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.33,"costOut":0.71,"cacheRead":0.17,"released":1754352000000,"usage":{"input":505,"output":14,"reasoning":19,"cacheRead":0,"cacheWrite":0,"cost":9.6e-05,"sessions":1,"lastUsed":1795689062203,"total":538}},{"id":"groq/openai/gpt-oss-20b","provider":"groq","name":"GPT OSS 20B","context":131072,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.17,"costOut":0.36,"cacheRead":0.09,"released":1754352000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/openai/gpt-oss-safeguard-20b","provider":"groq","name":"Safety GPT OSS 20B","context":131072,"output":65536,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.17,"costOut":0.36,"cacheRead":0.09,"released":1761696000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/qwen/qwen3.8-27b","provider":"groq","name":"Qwen3.8 27B","context":131072,"output":16384,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","low","medium","high"],"costIn":0.8,"costOut":4,"cacheRead":0,"released":1786665600000,"usage":{"input":6621,"output":40,"reasoning":24,"cacheRead":0,"cacheWrite":0,"cost":0.005553,"sessions":1,"lastUsed":1795104642258,"total":6685}},{"id":"groq/allam-2-7b","provider":"groq","name":"ALLaM-2-7b","context":4096,"output":4096,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1737590400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/meta-llama/llama-prompt-guard-2-22m","provider":"groq","name":"Llama Prompt Guard 2 22M","context":512,"output":512,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0.03,"costOut":0.03,"cacheRead":0,"released":1745884800000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/meta-llama/llama-prompt-guard-2-86m","provider":"groq","name":"Prompt Guard 2 86M","context":512,"output":512,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0.04,"costOut":0.04,"cacheRead":0,"released":1745884800000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"explabs/gpt-6-luna","provider":"explabs","name":"gpt-6-luna","context":0,"output":0,"status":"unavailable","enabled":false,"available":false,"type":"chat","input":[],"outputTypes":[],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":0,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":3,"lastUsed":1795800743364,"total":0}}],"usage":{"input":4771546,"output":770483,"reasoning":837439,"cacheRead":176357120,"cacheWrite":0,"cost":0.013443,"sessions":28,"lastUsed":1796900229844,"total":6379468},"availableTokens":12401600,"sessionCount":28,"usedModels":4,"syncSeconds":300}</script>
+<script id="data" type="application/json">{"generated":"2026-12-11T10:27:01+00:00","version":"opencode v2.4.2","directory":"/home/admin","models":[{"id":"opencode/subq-savant-1.4-free","provider":"opencode","name":"SubQ Savant 1.4 Free","context":4194304,"output":4194304,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text","image","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","high","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796342400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/hy4-flash-free","provider":"opencode","name":"Hy4 flash Free","context":1048576,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","high"],"costIn":0,"costOut":0,"cacheRead":0,"released":1794787200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/muse-ember-1.1-free","provider":"opencode","name":"Muse Ember 1.1 Free","context":1048576,"output":270000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","video","pdf"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1796688000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/nemotron-3.5-super-vl-free","provider":"opencode","name":"Nemotron 3.5 Super VL Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","minimal","low","medium","high","xhigh"],"costIn":0,"costOut":0,"cacheRead":0,"released":1792022400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/seaglass-alpha-free","provider":"opencode","name":"Seaglass Alpha Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1795651200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/tidepool-alpha-free","provider":"opencode","name":"Tidepool Alpha Free","context":1048576,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["minimal","low","medium","high","xhigh","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1794960000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/flint-v1.1-free","provider":"opencode","name":"Flint 1.1 Free","context":262144,"output":262144,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1796169600000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/iceman-free","provider":"opencode","name":"Iceman Free","context":262144,"output":131072,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1793923200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/nemotron-3.5-lightning-free","provider":"opencode","name":"Nemotron 3.5 Lightning Free","context":262144,"output":262144,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1786406400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"opencode/big-pickle","provider":"opencode","name":"Big Pickle","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1760659200000,"usage":{"input":2115734,"output":293528,"reasoning":291170,"cacheRead":56906240,"cacheWrite":0,"cost":0.00452,"sessions":13,"lastUsed":1796664757186,"total":2700432}},{"id":"opencode/deepseek-v4.1-flash-free","provider":"opencode","name":"DeepSeek V4.1 Flash Free","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","high","max"],"costIn":0,"costOut":0,"cacheRead":0,"released":1792195200000,"usage":{"input":3145140,"output":534823,"reasoning":615892,"cacheRead":129547392,"cacheWrite":0,"cost":0.003274,"sessions":10,"lastUsed":1796984819932,"total":4295855}},{"id":"opencode/mimo-v2.6-flash-free","provider":"opencode","name":"MiMo-V2.6-Flash Free","context":200000,"output":32000,"status":"active","enabled":true,"available":true,"type":"chat","input":["text","image","audio","video"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1790035200000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/openai/gpt-oss-120b","provider":"groq","name":"GPT OSS 120B","context":131072,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.33,"costOut":0.71,"cacheRead":0.17,"released":1754352000000,"usage":{"input":505,"output":14,"reasoning":19,"cacheRead":0,"cacheWrite":0,"cost":9.6e-05,"sessions":1,"lastUsed":1795689062203,"total":538}},{"id":"groq/openai/gpt-oss-20b","provider":"groq","name":"GPT OSS 20B","context":131072,"output":65536,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.17,"costOut":0.36,"cacheRead":0.09,"released":1754352000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/openai/gpt-oss-safeguard-20b","provider":"groq","name":"Safety GPT OSS 20B","context":131072,"output":65536,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["low","medium","high"],"costIn":0.17,"costOut":0.36,"cacheRead":0.09,"released":1761696000000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/qwen/qwen3.8-27b","provider":"groq","name":"Qwen3.8 27B","context":131072,"output":16384,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text","image"],"outputTypes":["text"],"tools":true,"reasoning":false,"variants":["none","low","medium","high"],"costIn":0.8,"costOut":4,"cacheRead":0,"released":1786665600000,"usage":{"input":6621,"output":40,"reasoning":24,"cacheRead":0,"cacheWrite":0,"cost":0.005553,"sessions":1,"lastUsed":1795104642258,"total":6685}},{"id":"groq/allam-2-7b","provider":"groq","name":"ALLaM-2-7b","context":4096,"output":4096,"status":"active","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":1737590400000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/meta-llama/llama-prompt-guard-2-22m","provider":"groq","name":"Llama Prompt Guard 2 22M","context":512,"output":512,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0.03,"costOut":0.03,"cacheRead":0,"released":1745884800000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"groq/meta-llama/llama-prompt-guard-2-86m","provider":"groq","name":"Prompt Guard 2 86M","context":512,"output":512,"status":"beta","enabled":true,"available":true,"type":"chat","input":["text"],"outputTypes":["text"],"tools":false,"reasoning":false,"variants":[],"costIn":0.04,"costOut":0.04,"cacheRead":0,"released":1745884800000,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":0,"lastUsed":0,"total":0}},{"id":"explabs/gpt-6-luna","provider":"explabs","name":"gpt-6-luna","context":0,"output":0,"status":"unavailable","enabled":false,"available":false,"type":"chat","input":[],"outputTypes":[],"tools":false,"reasoning":false,"variants":[],"costIn":0,"costOut":0,"cacheRead":0,"released":0,"usage":{"input":0,"output":0,"reasoning":0,"cacheRead":0,"cacheWrite":0,"cost":0.0,"sessions":3,"lastUsed":1795800743364,"total":0}}],"usage":{"input":5268000,"output":828405,"reasoning":907105,"cacheRead":186453632,"cacheWrite":0,"cost":0.013443,"sessions":28,"lastUsed":1796984819932,"total":7003510},"availableTokens":11353024,"sessionCount":28,"usedModels":4,"syncSeconds":300}</script>
 <script>
 let data = JSON.parse(document.getElementById('data').textContent);
 let models = data.models;
@@ -644,7 +699,45 @@ function gauge(o){
   </div>`;
 }
 
+/* ── alternate gauge layouts ─────────────────────────────── */
+const blockBar = (frac, n = 18) => {
+  const filled = Math.max(0, Math.min(n, Math.round(frac * n)));
+  return '█'.repeat(filled) + '░'.repeat(n - filled);
+};
+function meterCard(o){
+  const frac = o.max > 0 ? Math.min(1, Math.max(0, o.value / o.max)) : 0;
+  return `<div class="meter" style="--mc:${o.color}">
+    <div class="meter-top"><span class="meter-label">${esc(o.label)}</span><span class="meter-unit">${esc(o.unit)}</span></div>
+    <div class="meter-val">${esc(o.display)}</div>
+    <div class="meter-bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></div>
+    <div class="meter-scale"><span>0</span><span>${esc(o.hint)}</span></div>
+  </div>`;
+}
+function ringCard(o){
+  const frac = o.max > 0 ? Math.min(1, Math.max(0, o.value / o.max)) : 0;
+  const r = 46, c = 2 * Math.PI * r, dash = (c * frac).toFixed(1);
+  return `<div class="ring-card">
+    <svg viewBox="0 0 120 120" role="img" aria-label="${esc(o.label)} ${esc(o.display)} ${esc(o.unit)}">
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke-width="10" class="ring-track"/>
+      ${frac > 0 ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${o.color}" stroke-width="10"
+        stroke-linecap="round" stroke-dasharray="${dash} ${c.toFixed(1)}"
+        transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 5px ${o.color})"/>` : ''}
+      <text x="60" y="59" text-anchor="middle" class="ring-val" style="fill:${o.color}">${esc(o.display)}</text>
+      <text x="60" y="77" text-anchor="middle" class="ring-unit">${esc(o.unit)}</text>
+    </svg>
+    <div class="ring-label">${esc(o.label)}</div>
+  </div>`;
+}
+function statCard(o){
+  return `<div class="stat-card" style="--sc:${o.color}">
+    <div class="stat-k">${esc(o.label)}</div>
+    <div class="stat-v">${esc(o.display)}<small>${esc(o.unit)}</small></div>
+    <div class="stat-h">${esc(o.hint)}</div>
+  </div>`;
+}
+
 function buildCluster(){
+  const L = document.documentElement.dataset.layout || 'cockpit';
   const avail = models.filter(m => m.available);
   const u = data.usage || {};
   const free = avail.filter(m => m.costIn === 0 && m.costOut === 0).length;
@@ -659,13 +752,40 @@ function buildCluster(){
   document.getElementById('indicators').innerHTML = entries.map(([p,n]) =>
     `<span class="ind"><span class="led" style="--lc:${provColor(p)}"></span>${esc(p)} <b>${n}</b></span>`).join('');
 
-  document.getElementById('gauges').innerHTML =
-    gauge({ id:'models', value:avail.length, max:Math.max(models.length,1), display:String(avail.length),
-            unit:'ONLINE', label:'Models', color:cssVar('--cyan','#4fd8ff'), size:198 }) +
-    gauge({ id:'tokens', value:totalTokens, max:niceMax(totalTokens), display:compact(totalTokens),
-            unit:'TOKENS', label:'Token burn', color:cssVar('--amber','#ffb84d'), size:256 }) +
-    gauge({ id:'cache', value:cacheHit, max:100, display:Math.round(cacheHit) + '%',
-            unit:'CACHE HIT', label:'Prompt cache', color:cssVar('--green','#5be08f'), size:198 });
+  const amber = cssVar('--amber','#ffb84d'), cyan = cssVar('--cyan','#4fd8ff'), green = cssVar('--green','#5be08f');
+  const gaugesEl = document.getElementById('gauges');
+  gaugesEl.className = 'gauges' + (L === 'cockpit' ? '' : ' layout-' + L);
+  const dials = [
+    { key:'models', value:avail.length, max:Math.max(models.length,1), display:String(avail.length),
+      unit:'ONLINE', label:'Models', color:cyan, hint:`${avail.length} / ${models.length}`, size:198 },
+    { key:'tokens', value:totalTokens, max:niceMax(totalTokens), display:compact(totalTokens),
+      unit:'TOKENS', label:'Token burn', color:amber, hint:compact(niceMax(totalTokens)), size:256 },
+    { key:'cache', value:cacheHit, max:100, display:Math.round(cacheHit) + '%',
+      unit:'CACHE HIT', label:'Prompt cache', color:green, hint:'100%', size:198 },
+  ];
+
+  if (L === 'meters'){
+    gaugesEl.innerHTML = dials.map(meterCard).join('');
+  } else if (L === 'rings'){
+    gaugesEl.innerHTML = dials.map(ringCard).join('');
+  } else if (L === 'compact'){
+    gaugesEl.innerHTML = dials.map(statCard).join('');
+  } else if (L === 'terminal'){
+    const modelFrac = models.length ? avail.length / models.length : 0;
+    const tokenFrac = totalTokens / Math.max(1, niceMax(totalTokens));
+    const cacheFrac = cacheHit / 100;
+    gaugesEl.innerHTML = `<div class="term" role="img" aria-label="Terminal status readout">
+      <div class="term-line"><span class="term-prompt">$</span> opencode dashboard --status</div>
+      <div class="term-line"><span class="term-k">models   </span><span style="color:${cyan}">${blockBar(modelFrac)}</span>  <span class="term-v">${avail.length}/${models.length}</span> online</div>
+      <div class="term-line"><span class="term-k">tokens   </span><span style="color:${amber}">${blockBar(tokenFrac)}</span>  <span class="term-v">${compact(totalTokens)}</span> burned</div>
+      <div class="term-line"><span class="term-k">cache    </span><span style="color:${green}">${blockBar(cacheFrac)}</span>  <span class="term-v">${Math.round(cacheHit)}%</span> hit</div>
+      <div class="term-line term-dim">cap ${compact(cap)} · sess ${fmt(data.sessionCount || 0)} · used ${fmt(data.usedModels || 0)} · free ${free} · prov ${entries.length}</div>
+      <div class="term-line"><span class="term-prompt">$</span> <span class="term-cursor">▌</span></div>
+    </div>`;
+  } else {
+    gaugesEl.innerHTML = dials.map(d => gauge({ id:d.key, value:d.value, max:d.max,
+      display:d.display, unit:d.unit, label:d.label, color:d.color, size:d.size })).join('');
+  }
 
   const tiles = [
     ['Capacity', compact(cap)],
@@ -1018,34 +1138,58 @@ buildJobs();
 buildChips();
 render();
 
-/* ── skins ────────────────────────────────────────────────── */
+/* ── skins & gauge layouts ────────────────────────────────── */
 const SKIN_KEY = 'opencode-dashboard.skin';
 const SKINS = ['cockpit', 'aurora', 'ember', 'forest', 'orchid', 'daylight'];
 const skinEl = document.getElementById('skin');
-function applySkin(name, persist){
-  const skin = SKINS.includes(name) ? name : 'cockpit';
-  document.documentElement.dataset.skin = skin;
-  if (skinEl) skinEl.value = skin;
-  if (persist){
-    try { localStorage.setItem(SKIN_KEY, skin); } catch(e){}
-    try {
-      const url = new URL(location.href);
-      url.searchParams.set('skin', skin);
-      history.replaceState(null, '', url);
-    } catch(e){}
-  }
+
+const LAYOUT_KEY = 'opencode-dashboard.layout';
+const LAYOUTS = ['cockpit', 'meters', 'rings', 'terminal', 'compact'];
+const layoutEl = document.getElementById('layout');
+
+function repaint(){
   sideKey = '';              // force the sidebar gradients to repaint
   buildCluster();
   buildSide();
   buildJobs();
   render();
 }
+function persistChoice(key, param, value){
+  try { localStorage.setItem(key, value); } catch(e){}
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set(param, value);
+    history.replaceState(null, '', url);
+  } catch(e){}
+}
+function applySkin(name, persist){
+  const skin = SKINS.includes(name) ? name : 'cockpit';
+  document.documentElement.dataset.skin = skin;
+  if (skinEl) skinEl.value = skin;
+  if (persist) persistChoice(SKIN_KEY, 'skin', skin);
+  repaint();
+}
+function applyLayout(name, persist){
+  const next = LAYOUTS.includes(name) ? name : 'cockpit';
+  document.documentElement.dataset.layout = next;
+  if (layoutEl) layoutEl.value = next;
+  const label = document.getElementById('layoutName');
+  if (label) label.textContent = '· ' + next;
+  if (persist) persistChoice(LAYOUT_KEY, 'layout', next);
+  repaint();
+}
 if (skinEl) skinEl.addEventListener('change', () => applySkin(skinEl.value, true));
-(function initSkin(){
-  let stored = null;
-  try { stored = localStorage.getItem(SKIN_KEY); } catch(e){}
-  const wanted = new URLSearchParams(location.search).get('skin') || stored || 'cockpit';
-  applySkin(wanted, false);
+if (layoutEl) layoutEl.addEventListener('change', () => applyLayout(layoutEl.value, true));
+
+(function initView(){
+  const params = new URLSearchParams(location.search);
+  let skin = null, layout = null;
+  try {
+    skin = localStorage.getItem(SKIN_KEY);
+    layout = localStorage.getItem(LAYOUT_KEY);
+  } catch(e){}
+  applySkin(params.get('skin') || skin || 'cockpit', false);
+  applyLayout(params.get('layout') || layout || 'cockpit', false);
 })();
 
 if(/^https?:$/.test(location.protocol)){

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T11:04:24+00:00",
+  "generated": "2026-12-11T10:27:01+00:00",
   "version": "opencode v2.4.2",
   "directory": "/home/admin",
   "models": [
@@ -256,47 +256,6 @@
       }
     },
     {
-      "id": "opencode/tinsel-alpha-free",
-      "provider": "opencode",
-      "name": "Tinsel Alpha Free",
-      "context": 1048576,
-      "output": 524288,
-      "status": "active",
-      "enabled": true,
-      "available": true,
-      "type": "chat",
-      "input": [
-        "text",
-        "image",
-        "video",
-        "audio",
-        "pdf"
-      ],
-      "outputTypes": [
-        "text"
-      ],
-      "tools": true,
-      "reasoning": false,
-      "variants": [
-        "max"
-      ],
-      "costIn": 0,
-      "costOut": 0,
-      "cacheRead": 0,
-      "released": 1796342400000,
-      "usage": {
-        "input": 0,
-        "output": 0,
-        "reasoning": 0,
-        "cacheRead": 0,
-        "cacheWrite": 0,
-        "cost": 0.0,
-        "sessions": 0,
-        "lastUsed": 0,
-        "total": 0
-      }
-    },
-    {
       "id": "opencode/flint-v1.1-free",
       "provider": "opencode",
       "name": "Flint 1.1 Free",
@@ -318,7 +277,7 @@
       "costIn": 0,
       "costOut": 0,
       "cacheRead": 0,
-      "released": 1796774400000,
+      "released": 1796169600000,
       "usage": {
         "input": 0,
         "output": 0,
@@ -465,15 +424,15 @@
       "cacheRead": 0,
       "released": 1792195200000,
       "usage": {
-        "input": 2714860,
-        "output": 494264,
-        "reasoning": 557017,
-        "cacheRead": 123210624,
+        "input": 3145140,
+        "output": 534823,
+        "reasoning": 615892,
+        "cacheRead": 129547392,
         "cacheWrite": 0,
         "cost": 0.003274,
         "sessions": 10,
-        "lastUsed": 1796900656891,
-        "total": 3766141
+        "lastUsed": 1796984819932,
+        "total": 4295855
       }
     },
     {
@@ -810,17 +769,17 @@
     }
   ],
   "usage": {
-    "input": 4837720,
-    "output": 787846,
-    "reasoning": 848230,
-    "cacheRead": 180116864,
+    "input": 5268000,
+    "output": 828405,
+    "reasoning": 907105,
+    "cacheRead": 186453632,
     "cacheWrite": 0,
     "cost": 0.013443,
     "sessions": 28,
-    "lastUsed": 1796900656891,
-    "total": 6473796
+    "lastUsed": 1796984819932,
+    "total": 7003510
   },
-  "availableTokens": 12401600,
+  "availableTokens": 11353024,
   "sessionCount": 28,
   "usedModels": 4,
   "syncSeconds": 300

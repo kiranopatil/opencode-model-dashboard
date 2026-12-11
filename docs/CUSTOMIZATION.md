@@ -51,6 +51,41 @@ To add a skin:
 
 `daylight` also sets `color-scheme: light` so native selects and scrollbars match.
 
+## Layouts
+
+Skins change colour; layouts change how the cluster is drawn. Five layouts ship:
+`cockpit` (analog dials, default), `meters`, `rings`, `terminal`, and `compact`.
+The picker stores the choice under `opencode-dashboard.layout`, and
+`?layout=<name>` deep-links it. Skin and layout combine freely.
+
+`buildCluster()` picks a renderer from `document.documentElement.dataset.layout`:
+
+| Layout | Renderer | Look |
+|---|---|---|
+| `cockpit` | `gauge(...)` | Circular speedometer dials |
+| `meters` | `meterCard()` | Value plus horizontal progress bar |
+| `rings` | `ringCard()` | Donut progress ring |
+| `compact` | `statCard()` | Large number with a caption |
+| `terminal` | `blockBar()` | Monospace status lines with `█░` bars |
+
+The `#gauges` element gets a matching `layout-*` class, which is where each
+variant's CSS lives in `template.html`. The terminal layout also hides the
+odometer strip with `html[data-layout="terminal"] .odometer{display:none}`.
+
+To add a layout:
+
+1. Add an `<option>` to the `#layout` select in the top bar.
+2. Add the name to `LAYOUTS` in the page script (used for validation and
+   persistence).
+3. Add a renderer helper near `meterCard()` and a branch in `buildCluster()`.
+4. Style the variant under `.gauges.layout-<name>` (and any
+   `html[data-layout="<name>"]` overrides).
+5. Run `make test`; `tests/test_skins.py` checks the picker, persistence, and
+   that every renderer is present. Rebuild with `./refresh.sh`.
+
+Layout switching calls `repaint()`, which rebuilds the cluster, sidebar, and job
+cards so token-derived colours update on the same frame.
+
 ### Gauge scale
 
 The center gauge scales its maximum with `niceMax()` so the needle stays sensible as

@@ -46,6 +46,8 @@ token capacity, real token usage, live gauges, and auto-ranked
   snapshot, so the UI can be explored before the CLI is installed.
 - **Six built-in skins** — Cockpit, Aurora, Ember, Forest, Orchid, and a light
   Daylight theme, switchable from the top bar and remembered per browser.
+- **Five gauge layouts** — analog dials, linear meters, progress rings, a terminal
+  readout, and compact stat cards, switchable independently of the skin.
 - **Runs anywhere** — Linux, Debian/Ubuntu, macOS, and Windows. Python 3.8+ standard
   library only; the page is plain HTML/CSS/JS.
 
@@ -164,6 +166,34 @@ http://127.0.0.1:8765/?skin=daylight
 Skins only remap CSS tokens, so all six ship in the same self-contained HTML file
 and switching never touches the data or the server. See
 [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md#skins) to add your own.
+
+---
+
+## Layouts
+
+The **layout** menu changes how the live cluster is drawn, without touching the
+skin. Layout and skin are independent: any layout works with any palette.
+
+| Layout | Cluster |
+|---|---|
+| `cockpit` | Analog speedometer dials (default) |
+| `meters` | Horizontal bar meters with value and scale |
+| `rings` | Circular progress rings |
+| `terminal` | Monospace status readout with block bars |
+| `compact` | Dense stat cards for small screens |
+
+Both choices are stored per browser and can be deep-linked together:
+
+```text
+http://127.0.0.1:8765/?layout=meters
+http://127.0.0.1:8765/?skin=daylight&layout=compact
+```
+
+![Five gauge layouts: dials, meters, rings, terminal, compact](docs/dashboard-layouts.png)
+
+Layouts reuse the same `buildCluster()` data, so the numbers, scale, and colours
+stay consistent. See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md#layouts) to add
+another one.
 
 ---
 

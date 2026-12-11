@@ -4,53 +4,6 @@
   },
   "data": [
     {
-      "id": "flint-v1.1-free",
-      "modelID": "flint-v1.1-free",
-      "providerID": "opencode",
-      "type": "chat",
-      "family": "flint-free",
-      "name": "Flint 1.1 Free",
-      "compatibility": {
-        "reasoningField": "reasoning_content"
-      },
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
-        "apiKey": "public",
-        "baseURL": "https://opencode.ai/inference/openai/v1",
-        "provider": "opencode"
-      },
-      "capabilities": {
-        "tools": true,
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "temperature": true
-      },
-      "variants": [],
-      "time": {
-        "released": 1796774400000
-      },
-      "cost": [
-        {
-          "input": 0,
-          "output": 0,
-          "cache": {
-            "read": 0,
-            "write": 0
-          }
-        }
-      ],
-      "status": "active",
-      "enabled": true,
-      "limit": {
-        "context": 262144,
-        "output": 262144
-      }
-    },
-    {
       "id": "muse-ember-1.1-free",
       "modelID": "muse-ember-1.1-free",
       "providerID": "opencode",
@@ -158,63 +111,6 @@
       }
     },
     {
-      "id": "tinsel-alpha-free",
-      "modelID": "tinsel-alpha-free",
-      "providerID": "opencode",
-      "type": "chat",
-      "name": "Tinsel Alpha Free",
-      "package": "@opencode/ai/providers/openai/responses",
-      "settings": {
-        "apiKey": "public",
-        "baseURL": "https://opencode.ai/inference/openai/v1"
-      },
-      "capabilities": {
-        "tools": true,
-        "input": [
-          "text",
-          "image",
-          "video",
-          "audio",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ],
-        "temperature": true
-      },
-      "variants": [
-        {
-          "id": "max",
-          "settings": {
-            "reasoningEffort": "max",
-            "reasoningSummary": "auto",
-            "include": [
-              "reasoning.encrypted_content"
-            ]
-          }
-        }
-      ],
-      "time": {
-        "released": 1796342400000
-      },
-      "cost": [
-        {
-          "input": 0,
-          "output": 0,
-          "cache": {
-            "read": 0,
-            "write": 0
-          }
-        }
-      ],
-      "status": "active",
-      "enabled": true,
-      "limit": {
-        "context": 1048576,
-        "output": 524288
-      }
-    },
-    {
       "id": "subq-savant-1.4-free",
       "modelID": "subq-savant-1.4-free",
       "providerID": "opencode",
@@ -288,6 +184,53 @@
       "limit": {
         "context": 4194304,
         "output": 4194304
+      }
+    },
+    {
+      "id": "flint-v1.1-free",
+      "modelID": "flint-v1.1-free",
+      "providerID": "opencode",
+      "type": "chat",
+      "family": "flint-free",
+      "name": "Flint 1.1 Free",
+      "compatibility": {
+        "reasoningField": "reasoning_content"
+      },
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "apiKey": "public",
+        "baseURL": "https://opencode.ai/inference/openai/v1",
+        "provider": "opencode"
+      },
+      "capabilities": {
+        "tools": true,
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ],
+        "temperature": true
+      },
+      "variants": [],
+      "time": {
+        "released": 1796169600000
+      },
+      "cost": [
+        {
+          "input": 0,
+          "output": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      ],
+      "status": "active",
+      "enabled": true,
+      "limit": {
+        "context": 262144,
+        "output": 262144
       }
     },
     {

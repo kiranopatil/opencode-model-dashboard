@@ -13,6 +13,7 @@ TEMPLATE = ROOT / "template.html"
 README = ROOT / "README.md"
 
 SKINS = ["cockpit", "aurora", "ember", "forest", "orchid", "daylight"]
+LAYOUTS = ["cockpit", "meters", "rings", "terminal", "compact"]
 
 REQUIRED_TOKENS = [
     "--bg", "--bg-top", "--panel", "--surface", "--surface-2", "--ink",
@@ -127,6 +128,52 @@ class SkinPickerTests(unittest.TestCase):
         self.assertNotIn("stroke=\"rgba(226,235,250", text)
 
 
+class LayoutPickerTests(unittest.TestCase):
+    def test_select_lists_every_layout_in_order(self):
+        text = template_text()
+        select = re.search(r'<select id="layout".*?</select>', text, re.S)
+        self.assertIsNotNone(select, "top bar has no #layout select")
+        options = re.findall(r'<option value="([a-z0-9-]+)"', select.group(0))
+        self.assertEqual(options, LAYOUTS)
+
+    def test_controller_keeps_layout_separate_from_skin(self):
+        text = template_text()
+        self.assertIn("opencode-dashboard.layout", text)
+        self.assertIn("LAYOUTS = ['cockpit'", text)
+        self.assertIn("function applyLayout(", text)
+        self.assertIn("document.documentElement.dataset.layout", text)
+        self.assertIn("params.get('layout')", text)
+        self.assertIn("url.searchParams.set(param, value)", text)
+
+    def test_each_layout_has_a_renderer(self):
+        text = template_text()
+        for snippet in (
+            "function meterCard(",
+            "function ringCard(",
+            "function statCard(",
+            "const blockBar",
+            "layout-meters",
+            "layout-rings",
+            "layout-terminal",
+            "layout-compact",
+        ):
+            self.assertIn(snippet, text, f"missing layout renderer {snippet!r}")
+
+    def test_terminal_layout_hides_the_odometer(self):
+        text = template_text()
+        self.assertIn(
+            'html[data-layout="terminal"] .odometer{display:none}', text
+        )
+
+    def test_layout_switch_repaints_dependent_views(self):
+        text = template_text()
+        self.assertIn("function repaint()", text)
+        self.assertIn("sideKey = ''", text)
+        self.assertIn("buildCluster();", text)
+        self.assertIn("buildSide();", text)
+        self.assertIn("buildJobs();", text)
+
+
 class DocsTests(unittest.TestCase):
     def test_readme_documents_every_skin(self):
         text = README.read_text(encoding="utf-8")
@@ -134,6 +181,13 @@ class DocsTests(unittest.TestCase):
             self.assertIn(f"`{skin}`", text, f"README does not mention {skin}")
         self.assertIn("docs/dashboard-skins.png", text)
         self.assertTrue((ROOT / "docs" / "dashboard-skins.png").exists())
+
+    def test_readme_documents_every_layout(self):
+        text = README.read_text(encoding="utf-8")
+        for layout in LAYOUTS:
+            self.assertIn(f"`{layout}`", text, f"README does not mention {layout}")
+        self.assertIn("docs/dashboard-layouts.png", text)
+        self.assertTrue((ROOT / "docs" / "dashboard-layouts.png").exists())
 
 
 if __name__ == "__main__":

@@ -139,6 +139,15 @@ Valid names: `cockpit`, `aurora`, `ember`, `forest`, `orchid`, `daylight`.
 Skins are client-side only — they do not touch the server, snapshot data, or
 `dashboard.html`.
 
+### Layouts
+
+The **layout** menu changes the cluster independently of the skin. Valid names:
+`cockpit` (dials), `meters`, `rings`, `terminal`, `compact`. The choice is stored
+in `localStorage`; use `?layout=<name>` to try one without saving it. Combine both
+parameters for a shareable view, for example
+`http://127.0.0.1:8765/?skin=aurora&layout=rings`. Query parameters win over saved
+preferences, which win over the defaults.
+
 ### Stop / restart
 
 ```sh

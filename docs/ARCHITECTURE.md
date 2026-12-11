@@ -138,6 +138,9 @@ Sessions whose model is no longer offered still contribute usage: they appear as
 - Six skins are CSS token blocks keyed off `<html data-skin>`; the top-bar picker
   persists to `localStorage`, and `?skin=<name>` deep-links a look. Switching
   repaints the SVG gauges and gradients in place with no server round-trip.
+- Five gauge layouts are keyed off `<html data-layout>` (`cockpit`, `meters`,
+  `rings`, `terminal`, `compact`) and selected independently of the skin. The
+  same persistence and deep-link pattern applies with `?layout=<name>`.
 - No external fonts, scripts, CDNs, or analytics.
 
 ## Process manager (`run.py`)
